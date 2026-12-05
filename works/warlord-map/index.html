@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="vCjPqkBqcdioKNHVlImUlV">
+<head data-page-node-id="duPB2qaSrRKXUVgPGogtCE">
+<meta charset="UTF-8" data-page-node-id="SmKeGrG36DoJ9P9pejomny">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" data-page-node-id="ILvIIghEiQAFB4Aqs0Dm1q">
+<title>北洋军阀割据 · 历史地图拼图</title>
+<style>
+  :root {
+    --bg: #17181c;
+    --panel: #202229;
+    --panel2: #272a32;
+    --text: #e8e6e1;
+    --muted: #9a9aa3;
+    --accent: #e0b45c;
+    --ivory: #f7f3eb;
+    --border: #3a3d46;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+    touch-action: none;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 18px; background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: 1px; }
+  header h1 .sub { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  header h1 #lv-title { color: var(--accent); }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+  .legend .item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+  .legend .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); }
+  .legend .item b { color: var(--text); font-weight: 500; }
+
+  #stage-wrap { flex: 1; position: relative; overflow: hidden; }
+  #stage { position: absolute; inset: 0; }
+  #base {
+    position: absolute; display: block;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    border-radius: 4px;
+  }
+  .piece {
+    position: absolute; cursor: grab; touch-action: none;
+    will-change: transform; transform-origin: 0 0;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+  }
+  .piece img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .piece.dragging { cursor: grabbing; z-index: 1000; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6)); }
+  .piece.placed { cursor: default; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2)); }
+  .piece.hot { filter: drop-shadow(0 0 7px rgba(224,180,92,0.95)); }
+
+  #tray {
+    position: absolute;
+    border: 2px dashed var(--accent);
+    border-radius: 12px;
+    background: rgba(224,180,92,0.05);
+    padding: 6px 10px 8px;
+    display: flex; flex-direction: column; gap: 6px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .tray-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    align-content: start;
+    flex: 1; min-height: 0;
+  }
+  .tray-title {
+    text-align: center; font-size: 12px; letter-spacing: 3px;
+    color: var(--accent); opacity: .9; flex: none;
+  }
+  .fbox {
+    border: 1px solid var(--border); border-radius: 9px;
+    background: rgba(39,42,50,0.55);
+    display: flex; flex-direction: column;
+    overflow: hidden; flex: none;
+    position: relative;
+  }
+  /* 框内右侧的大号派系名 */
+  .fbig {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: row; align-items: center; justify-content: center;
+    font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: 0;
+    text-shadow: 0 2px 3px rgba(0,0,0,.5);
+    pointer-events: none; user-select: none; z-index: 1;
+  }
+  .fhead {
+    display: flex; align-items: center; gap: 6px;
+    padding: 3px 9px; font-size: 13px;
+    background: rgba(224,180,92,0.07);
+    border-bottom: 1px dashed var(--border);
+    flex: none;
+  }
+  .fhead .sw { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.3); }
+  .fbody { flex: 1; position: relative; }
+
+  footer {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 18px; background: var(--panel);
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stats { display: flex; gap: 18px; font-size: 13px; color: var(--muted); }
+  .stats b { color: var(--text); font-weight: 600; }
+  .btns { display: flex; gap: 8px; margin-left: auto; }
+  button {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 16px; font-size: 13px; cursor: pointer;
+    transition: background .15s, transform .05s;
+  }
+  button:hover { background: #30333c; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--accent); color: #1c1a12; border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { background: #ecc673; }
+
+  #overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: none; align-items: center; justify-content: center; z-index: 2000;
+  }
+  #overlay.show { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 34px; text-align: center;
+    max-width: 340px;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 22px; }
+  .modal .emoji { font-size: 44px; }
+  .modal .rows { margin: 16px 0; text-align: left; }
+  .modal .row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; color: var(--muted); border-bottom: 1px dashed var(--border); }
+  .modal .row b { color: var(--text); }
+  .modal .mbtns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+</style>
+</head>
+<body data-page-node-id="CPgCwKrX5oZ8lMOLAAbkOa">
+<div id="app" data-page-node-id="AG1PMHukxoTzJbeLe7EbST">
+  <header data-page-node-id="ojLfIqJQnW4YoMvQSjom26">
+    <h1 data-page-node-id="WglcXUaPSjU45jqnC58l1v"><span id="lv-title" data-page-node-id="6gF2D5peLbCZaBthuuyq89">【拼图｜军阀的"势力版图"】</span><span class="sub" data-page-node-id="Kncud50nPwm7DFQjHFLlul">北洋军阀割据 · 历史地图拼图 1917—1918</span></h1>
+    <div class="legend" id="legend" data-page-node-id="HRs9xwygaL5Q9fvlWftmd3"></div>
+  </header>
+  <div id="stage-wrap" data-page-node-id="Fi6jooP9xcT3HyLnaWRlMv">
+    <div id="stage" data-page-node-id="1TGDx2oXAHpTBJGbwkCfyb">
+      <img id="base" src="assets/base.png" alt="底图" data-page-node-id="UVB5G289zJtxGcmjTIhOLA">
+      <div id="tray" data-page-node-id="nnaeoafPFH9Af5uI2EMFNH"></div>
+    </div>
+  </div>
+  <footer data-page-node-id="TWuImw315DOf2BioF1myk2">
+    <div class="stats" data-page-node-id="IjO2RSt3qGkGEr6zjgYX9o">
+      <span data-page-node-id="tGvmQPnjRZ6WBXOLUzLdGs"><span id="s-label" data-page-node-id="4D6wAKIdWzk8hdDm9Gu6of">已拼</span> <b id="s-done" data-page-node-id="x1Th61GtImHFzBu4uTyB7o">0</b>/<b id="s-total" data-page-node-id="jKFZIJ4IRaQuDNWHvPVrvv">18</b></span>
+      <span data-page-node-id="GfUOxpXx8YoCFOBWfwcnwK">步数 <b id="s-steps" data-page-node-id="ThBMCdQQ6fJBZ4vrXei7Mt">0</b></span>
+      <span data-page-node-id="IsrQ7g9TuHnu3EZDNm1qYT">用时 <b id="s-time" data-page-node-id="KdnoIg66IQwLmewMWGGwpK">00:00</b></span>
+    </div>
+    <div class="btns" data-page-node-id="01j1sXgGc9qmUNEVhGbKui">
+      <button id="btn-hint" data-page-node-id="uCnyYaw5vcHa8sQp7EJdNB">💡 提示</button>
+      <button id="btn-shuffle" data-page-node-id="0KAi41gJHtG9l0gn3065Ws">🔀 重新打乱</button>
+      <button id="btn-check" class="primary" data-page-node-id="vj9WCqWK02Jzn84v8J36h6">✓ 校验</button>
+    </div>
+  </footer>
+</div>
+
+<div id="overlay" data-page-node-id="YSZ5lLVSTKPiHGWgCdrkA2">
+  <div class="modal" data-page-node-id="znEEozHm8G6K3UjjYLFeBj">
+    <div class="emoji" id="mo-emoji" data-page-node-id="o7WprrMMlF1sDJwS78VGXw">🎉</div>
+    <h2 id="mo-title" data-page-node-id="NXNwymv0ujqUdgt6zoGwGY">拼图完成！</h2>
+    <div class="rows" id="mo-rows" data-page-node-id="VtDSe82cq80A7WowMUQXrl"></div>
+    <div class="mbtns" id="mo-btns" data-page-node-id="MXmH9rzy3JMKSxUUmMDNVT"></div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script>
+// ---- 碎片数据见 assets/data.js (由 scripts/generate.py 生成) ----
+
+const BASE_W = 485, BASE_H = 697;
+const SNAP = 30;          // 吸附阈值(px)
+const stage = document.getElementById('stage');
+const baseEl = document.getElementById('base');
+const trayEl = document.getElementById('tray');
+const stageWrap = document.getElementById('stage-wrap');
+const CORNER = 'br';   // 'br'=右侧, 'bl'=左侧
+
+let scale = 1, baseLeft = 0, baseTop = 0;
+let pieces = [];
+let steps = 0, placedCount = 0;
+let startTime = null, timerId = null;
+let completed = false;
+let firstCompleted = false;            // 是否已完成过一次完整拼图
+const KEEP_FACTIONS = ['奉系', '皖系', '直系'];  // 首次完成后保留在地图上的派系
+
+const TRAYK = 0.6;   // 碎片区最大显示缩放(拾起后恢复 1:1)
+let trayK = TRAYK;   // 实际碎片区缩放: 由 layoutTray 按"每块都装得下"动态计算
+let factionNameFS = 38;  // 碎片区派系大字的统一字号(六框一致)
+
+// ---- 派系顺序(按 DATA 首次出现); 6 个分类框由 buildPuzzleRack() 构建 ----
+const FACTION_ORDER = [];
+DATA.forEach(d => { if (!FACTION_ORDER.includes(d.faction)) FACTION_ORDER.push(d.faction); });
+let boxEls = {};
+
+// 碎片区面板宽度(右侧竖排, 底图自动让位)
+function trayWidth() {
+  const vw = stageWrap.clientWidth;
+  return Math.min(Math.max(vw * 0.36, 250), 520, vw - 340);
+}
+
+// 底图布局: 未完成时底图在"碎片区以外的剩余区域"内居中; 完成后底图在整个区域内居中
+function layout() {
+  const vw = stageWrap.clientWidth, vh = stageWrap.clientHeight;
+  const availW = completed ? vw : vw - trayWidth() - 8;
+  scale = Math.min((availW - 40) / BASE_W, (vh - 40) / BASE_H);
+  scale = Math.max(0.3, scale);
+  const bw = BASE_W * scale, bh = BASE_H * scale;
+  baseLeft = (availW - bw) / 2;
+  baseTop = (vh - bh) / 2;
+  baseEl.style.width = bw + 'px';
+  baseEl.style.height = bh + 'px';
+  baseEl.style.left = baseLeft + 'px';
+  baseEl.style.top = baseTop + 'px';
+}
+
+// 货架式排布: 从左到右放置, 放不下换行; 返回各槽位与所需高度
+function packShelf(items, w, pad) {
+  let x = pad, y = pad, rowH = 0;
+  const pos = [];
+  for (const it of items) {
+    if (x + it.w > w - pad && x > pad) { x = pad; y += rowH + 4; rowH = 0; }
+    pos.push({x, y});
+    x += it.w + 4;
+    rowH = Math.max(rowH, it.h);
+  }
+  return {pos, height: y + rowH + pad};
+}
+
+// 分类框: 两列网格; 黄色托盘按内容包裹六框并在右侧垂直居中; 派系大字统一字号
+function layoutTray() {
+  const vw = stageWrap.clientWidth, vh = stageWrap.clientHeight;
+  const margin = 10;
+  const pw = trayWidth();
+  const titleH = trayEl.querySelector('.tray-title').offsetHeight + 6;
+
+  const headH = 24;        // 框头高度(含 .fhead 内边距与边框, 略取大值留余量)
+  const pad = 8;           // 框内上下留白
+  const gap = 6;           // 网格行列间距
+  const cols = 2;          // 两列
+  const N = FACTION_ORDER.length;
+  const rows = Math.ceil(N / cols);
+
+  const innerW = pw - 20;                       // 去掉 #tray 左右内边距
+  const colW = (innerW - (cols - 1) * gap) / cols;
+  const fbodyW = colW - 2;                      // fbox 内容宽(去掉边框)
+
+  // 行最大值之和(用于高度估算)
+  let sumRowMaxH = 0;
+  for (let r = 0; r < rows; r++) {
+    let m = 0;
+    for (let c = 0; c < cols; c++) {
+      const idx = r * cols + c; if (idx >= N) continue;
+      const p = pieces.find(q => q.faction === FACTION_ORDER[idx]);
+      m = Math.max(m, p.target.h * scale);
+    }
+    sumRowMaxH += m;
+  }
+
+  // 仅由"宽度约束 + 上限"决定碎片区缩放, 让框保持自然大小(不再为填满全高而压扁)
+  const nameFrac = 0.50;                        // 大字预留列宽比例
+  const maxWtarget = Math.max(...FACTION_ORDER.map(f => pieces.find(q => q.faction === f).target.w));
+  const pieceMaxW = fbodyW * (1 - nameFrac) - 16;
+  let k = TRAYK;
+  if (maxWtarget * scale > 0) k = Math.min(k, pieceMaxW / (maxWtarget * scale));
+  k = Math.max(k, 0.28);                        // 兜底, 避免碎片过小
+
+  // 估算内容高度; 仅当超出视口时才收紧缩放以容纳
+  const availV = vh - margin * 2;
+  const gridHof = kk => rows * (headH + 2 * pad) + kk * sumRowMaxH + (rows - 1) * gap;
+  const contentHof = kk => titleH + gridHof(kk) + 20;   // + #tray 上下内边距与标题间距
+  if (contentHof(k) > availV) {
+    k = (availV - titleH - rows * (headH + 2 * pad) - (rows - 1) * gap - 20) / sumRowMaxH;
+    k = Math.max(0.22, Math.min(k, TRAYK));
+  }
+  trayK = k;
+
+  // 逐框按自身碎片所需高度设置(行内由 grid 取最大值对齐)
+  FACTION_ORDER.forEach(f => {
+    const p = pieces.find(q => q.faction === f);
+    const needH = headH + p.target.h * scale * trayK + 2 * pad;
+    boxEls[f].style.height = Math.max(66, Math.ceil(needH)) + 'px';
+  });
+
+  // 托盘: 高度按内容(刚好框住六框即可), 整体在界面右侧垂直居中
+  const trayH = Math.min(availV, contentHof(trayK));
+  trayEl.style.width = pw + 'px';
+  trayEl.style.height = trayH + 'px';
+  trayEl.style.left = (CORNER === 'br' ? vw - pw - margin : margin) + 'px';
+  trayEl.style.top = Math.max(margin, (vh - trayH) / 2) + 'px';
+
+  sizeFactionNames();
+}
+
+// 派系大字: 取所有框中"放得下的最大字号"作为统一值, 保证六框字号一致
+function sizeFactionNames() {
+  let best = Infinity;
+  FACTION_ORDER.forEach(f => {
+    const bodyEl = boxEls[f].querySelector('.fbody');
+    const p = pieces.find(q => q.faction === f);
+    const r = bodyEl.getBoundingClientRect();
+    const pieceW = p.target.w * scale * trayK;            // 碎片在碎片区的显示宽度
+    const regionW = Math.max(40, r.width - pieceW - 16);  // 图片以外的剩余宽
+    const regionH = r.height;                             // 图片以外的剩余高
+    const nChars = Math.max(1, [...f].length);
+    best = Math.min(best, regionW / nChars, regionH);
+  });
+  const fs = Math.max(18, Math.floor(best * 0.9));         // 统一字号(六框一致)
+  factionNameFS = fs;
+  FACTION_ORDER.forEach(f => {
+    const bigEl = boxEls[f].querySelector('.fbig');
+    if (bigEl) bigEl.style.fontSize = fs + 'px';
+  });
+}
+
+// 分类框内容区矩形(相对 #stage 坐标)
+const _stageRect = () => stage.getBoundingClientRect();
+function boxRect(f) {
+  const r = boxEls[f].querySelector('.fbody').getBoundingClientRect();
+  const s = _stageRect();
+  return {x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height};
+}
+const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+
+function tx(v) { return baseLeft + v * scale; }
+function ty(v) { return baseTop + v * scale; }
+
+// 渲染图例(按 data.js 派系动态汇总, 与碎片数据始终一致)
+const _groups = {};
+DATA.forEach(d => { (_groups[d.faction] = _groups[d.faction] || []).push(d.abbr); });
+const LEGEND = Object.keys(_groups).map(f => ({
+  f,
+  c: `rgb(${DATA.find(d => d.faction === f).color.join(',')})`,
+  d: _groups[f].join(''),
+}));
+document.getElementById('legend').innerHTML = LEGEND.map(l =>
+  `<div class="item"><span class="swatch" style="background:${l.c}"></span><b>${l.f}</b>${l.d}</div>`
+).join('');
+
+// 创建碎片 DOM
+function createPieces() {
+  pieces.forEach(p => { if (p.el) p.el.remove(); });
+  pieces = DATA.map((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'piece';
+    el.style.width = d.target.w * scale + 'px';
+    el.style.height = d.target.h * scale + 'px';
+    el.innerHTML = `<img src="${d.file}" draggable="false">`;
+    stage.appendChild(el);
+    const p = { ...d, el, cur: {x:0,y:0}, placed: false, small: true, _z: i };
+    p.el.addEventListener('pointerdown', e => onDown(e, p));
+    return p;
+  });
+}
+
+// 初始散布：未放置碎片按派系装进各自的分类框(货架式排布 + 少量抖动)
+function scatterUnplaced() {
+  FACTION_ORDER.forEach(f => {
+    const r = boxRect(f);
+    const fps = pieces.filter(p => p.faction === f && !p.placed);
+    for (let i = fps.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [fps[i], fps[j]] = [fps[j], fps[i]];
+    }
+    const items = fps.map(p => ({w: p.el.offsetWidth * trayK, h: p.el.offsetHeight * trayK}));
+    const {pos} = packShelf(items, r.w - factionNameFS * 2 - 16, 6);   // 预留右侧大字区域
+    fps.forEach((p, i) => {
+      const jx = (Math.random() - 0.5) * 8, jy = (Math.random() - 0.5) * 8;
+      const w = p.el.offsetWidth * trayK, h = p.el.offsetHeight * trayK;
+      const x = Math.max(r.x + 2, Math.min(r.x + r.w - w - 2, r.x + pos[i].x + jx));
+      const y = Math.max(r.y + 2, Math.min(r.y + r.h - h - 2, r.y + pos[i].y + jy));
+      p.cur = {x, y};
+      p.small = true;
+      applyPos(p, true);
+    });
+  });
+}
+
+function applyPos(p, instant) {
+  p.el.style.transition = instant ? 'none' : 'transform .18s cubic-bezier(.2,.8,.3,1.1)';
+  p.el.style.transform = `translate(${p.cur.x}px, ${p.cur.y}px) scale(${p.small ? trayK : 1})`;
+  p.el.classList.toggle('placed', p.placed);
+  p.el.style.zIndex = p.placed ? 10 : 100 + p._z;
+}
+
+// ---- 拖拽 ----
+let drag = null;
+function onDown(e, p) {
+  if (p.placed) return;
+  e.preventDefault();
+  // 从缩小态拾起时恢复 1:1: 以"抓手"为锚点换算, 抓住的部位保持在指针下
+  const k = p.small ? trayK : 1;
+  const gx = (e.clientX - p.cur.x) / k, gy = (e.clientY - p.cur.y) / k;
+  p.cur = {x: e.clientX - gx, y: e.clientY - gy};
+  p.small = false;
+  drag = {kind: 'piece', p, offX: gx, offY: gy};
+  p.el.classList.add('dragging');
+  p.el.setPointerCapture(e.pointerId);
+  p._z = ++maxZ; p.el.style.zIndex = 100 + p._z;
+  if (startTime === null) startTimer();
+  steps++;
+  updateStats();
+}
+let maxZ = 100;
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const vw = stageWrap.clientWidth, vh = stageWrap.clientHeight;
+  const p = drag.p;
+  let x = e.clientX - drag.offX, y = e.clientY - drag.offY;
+  x = Math.max(4, Math.min(vw - p.el.offsetWidth - 4, x));
+  y = Math.max(4, Math.min(vh - p.el.offsetHeight - 4, y));
+  p.cur = {x, y};
+  applyPos(p, true);
+});
+window.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const p = drag.p;
+  p.el.classList.remove('dragging');
+  drag = null;
+  // 吸附判断
+  const txp = tx(p.target.x), typ = ty(p.target.y);
+  const dx = p.cur.x - txp, dy = p.cur.y - typ;
+  if (Math.hypot(dx, dy) < SNAP) {
+    p.cur = {x: txp, y: typ};
+    p.placed = true;
+    placedCount = pieces.filter(q => q.placed).length;
+    applyPos(p);
+    snapSound();
+    if (placedCount === pieces.length) finish();
+  } else {
+    // 放回自己的派系框内 → 恢复缩小态收纳
+    const c = {x: p.cur.x + p.el.offsetWidth / 2, y: p.cur.y + p.el.offsetHeight / 2};
+    p.small = inRect(c, boxRect(p.faction));
+    applyPos(p);
+  }
+  updateStats();
+});
+
+// ---- 统计 ----
+function updateStats() {
+  document.getElementById('s-done').textContent = placedCount;
+  document.getElementById('s-total').textContent = pieces.length;
+  document.getElementById('s-steps').textContent = steps;
+}
+
+function startTimer() {
+  startTime = Date.now();
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById('s-time').textContent = fmtTime(s);
+  }, 500);
+}
+function fmtTime(s) {
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  const ss = String(s%60).padStart(2,'0');
+  return `${m}:${ss}`;
+}
+
+// ---- 音效 ----
+let audioCtx = null;
+function snapSound() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.value = 660;
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.2);
+  } catch(e) {}
+}
+
+// ---- 完成 ----
+function showModal(title, rows, btns, emoji) {
+  document.getElementById('mo-emoji').textContent = emoji || '';
+  document.getElementById('mo-title').textContent = title;
+  document.getElementById('mo-rows').innerHTML =
+    rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  const box = document.getElementById('mo-btns');
+  box.innerHTML = btns.map((b, i) => `<button id="mb${i}" class="${b.cls || ''}">${b.label}</button>`).join('');
+  btns.forEach((b, i) => { document.getElementById('mb' + i).onclick = b.fn; });
+  document.getElementById('overlay').classList.add('show');
+}
+const elapsed = () => startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+
+function finish() {
+  clearInterval(timerId);
+  completed = true;
+  firstCompleted = true;
+  trayEl.style.display = 'none';
+  layout();
+  pieces.forEach(p => {
+    p.el.style.width = p.target.w * scale + 'px';
+    p.el.style.height = p.target.h * scale + 'px';
+    if (p.placed) p.cur = {x: tx(p.target.x), y: ty(p.target.y)};
+  });
+  pieces.forEach(p => applyPos(p, true));
+}
+
+// ---- 重开 ----
+function buildPuzzleRack() {
+  trayEl.innerHTML =
+    `<div class="tray-title">碎 片 区 · 按 军 阀 分 类</div>` +
+    `<div class="tray-grid">` +
+    FACTION_ORDER.map(f => {
+      const c = `rgb(${DATA.find(d => d.faction === f).color.join(',')})`;
+      return `<div class="fbox" data-f="${f}">` +
+               `<div class="fhead"><span class="sw" style="background:${c}"></span><b>${f}</b></div>` +
+               `<div class="fbody">` +
+                 `<div class="fbig" style="color:${c}">${[...f].map(ch => `<span>${ch}</span>`).join('')}</div>` +
+               `</div>` +
+             `</div>`;
+    }).join('') +
+    `</div>`;
+  boxEls = {};
+  trayEl.querySelectorAll('.fbox').forEach(el => { boxEls[el.dataset.f] = el; });
+}
+
+function restartPuzzle() {
+  steps = 0; startTime = null; completed = false;
+  clearInterval(timerId);
+  document.getElementById('s-time').textContent = '00:00';
+  document.getElementById('overlay').classList.remove('show');
+  trayEl.style.display = 'flex';
+  // 首次完成之后再次打乱: 保留指定派系在地图原位, 其余回到碎片区
+  pieces.forEach(p => { p.placed = firstCompleted && KEEP_FACTIONS.includes(p.faction); });
+  placedCount = pieces.filter(p => p.placed).length;
+  buildPuzzleRack();
+  layout();
+  pieces.forEach(p => {
+    p.el.style.width = p.target.w * scale + 'px';
+    p.el.style.height = p.target.h * scale + 'px';
+    if (p.placed) p.cur = {x: tx(p.target.x), y: ty(p.target.y)};
+  });
+  layoutTray(); scatterUnplaced();
+  pieces.filter(p => p.placed).forEach(p => applyPos(p, true));
+  updateStats();
+}
+
+// ---- 按钮 ----
+document.getElementById('btn-shuffle').onclick = restartPuzzle;
+document.getElementById('btn-check').onclick = () => {
+  if (completed || placedCount === pieces.length) return;
+  const missing = pieces.filter(p => !p.placed).length;
+  alert(`当前已正确拼好 ${placedCount}/${pieces.length} 块，还有 ${missing} 块未就位。`);
+};
+document.getElementById('btn-hint').onclick = () => {
+  const notPlaced = pieces.filter(p => !p.placed);
+  if (!notPlaced.length) return;
+  notPlaced.forEach(p => {
+    p.el.animate([
+      { boxShadow: '0 0 0 0 rgba(224,180,92,0)' },
+      { boxShadow: '0 0 0 10px rgba(224,180,92,0.7)' },
+      { boxShadow: '0 0 0 0 rgba(224,180,92,0)' },
+    ], { duration: 1200 });
+  });
+};
+
+// ---- 初始化 ----
+window.addEventListener('resize', () => {
+  layout();
+  pieces.forEach(p => {
+    // 关键: 碎片尺寸必须跟随新的 scale, 否则与底图省份大小不匹配
+    p.el.style.width = p.target.w * scale + 'px';
+    p.el.style.height = p.target.h * scale + 'px';
+    if (p.placed) p.cur = {x: tx(p.target.x), y: ty(p.target.y)};
+  });
+  if (!completed) { layoutTray(); scatterUnplaced(); }
+  pieces.filter(p => p.placed).forEach(p => applyPos(p, true));
+});
+layout();
+createPieces();
+buildPuzzleRack();
+layoutTray();
+scatterUnplaced();
+updateStats();
+</script>
+</body>
+</html>

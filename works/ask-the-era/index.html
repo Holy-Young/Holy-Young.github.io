@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>向时代问路</title>
+<style>
+@font-face {
+  font-family: "MaShan";
+  src: url("assets/fonts/mashanzheng-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "WenKai";
+  src: url("assets/fonts/wenkai-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --paper: #f3ebdd;
+  --paper-2: #fbf5e9;
+  --paper-3: #efe3cf;
+  --ink: #1f1b16;
+  --ink-soft: #4d4337;
+  --ochre: #6e5a45;
+  --red: #9e2b25;
+  --red-dark: #7b1f1a;
+  --line: #c9bba4;
+  --font-title: "MaShan", "STKaiti", "KaiTi", "Kaiti SC", "SimSun", serif;
+  --font-body: "WenKai", "KaiTi", "STKaiti", "Kaiti SC", "SimSun", serif;
+  --font-ui: "WenKai", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+h1, h2, h3, p { margin-top: 0; }
+::selection { background: rgba(158, 43, 37, .18); }
+.app {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+.bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--paper); }
+.bg img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 42%;
+  filter: sepia(.16) saturate(.86) contrast(.97);
+  opacity: 0; transform: scale(1.018);
+  transition: opacity .7s ease;
+}
+.bg img.is-ready { opacity: .95; }
+.bg::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(243, 235, 221, .04) 0%, rgba(243, 235, 221, .26) 46%, rgba(243, 235, 221, .94) 100%),
+    linear-gradient(90deg, rgba(243, 235, 221, .16) 0%, rgba(243, 235, 221, .02) 44%, rgba(243, 235, 221, .08) 100%);
+}
+.grain {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image:
+    radial-gradient(rgba(110, 90, 69, .055) .7px, transparent .7px),
+    radial-gradient(rgba(110, 90, 69, .035) .7px, transparent .7px);
+  background-size: 9px 9px, 15px 15px;
+  background-position: 0 0, 4px 7px;
+  mix-blend-mode: multiply;
+}
+.app[data-screen="cover"] .bg::after {
+  background:
+    linear-gradient(90deg, rgba(243, 235, 221, .97) 0%, rgba(243, 235, 221, .90) 38%, rgba(243, 235, 221, .34) 72%, rgba(243, 235, 221, .12) 100%),
+    linear-gradient(180deg, rgba(243, 235, 221, .08), rgba(243, 235, 221, .5) 100%);
+}
+.app[data-screen="sign"] .bg::after {
+  background:
+    linear-gradient(180deg, rgba(243, 235, 221, .92), rgba(243, 235, 221, .88) 64%, rgba(243, 235, 221, .97));
+}
+.app[data-screen="final"] .bg::after {
+  background:
+    linear-gradient(180deg, rgba(243, 235, 221, .84), rgba(243, 235, 221, .94) 60%, rgba(243, 235, 221, .99));
+}
+.topbar {
+  position: relative; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  min-height: 66px;
+  padding: clamp(12px, 2vw, 24px) clamp(18px, 3.2vw, 48px) 0;
+}
+.topbar[hidden] { display: none; }
+.app[data-screen="road"] .topbar {
+  background: linear-gradient(180deg, rgba(243, 235, 221, .95) 0%, rgba(243, 235, 221, .74) 62%, rgba(243, 235, 221, 0) 100%);
+}
+.top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand {
+  font-family: var(--font-title); font-size: clamp(19px, 1.9vw, 27px);
+  letter-spacing: .1em; white-space: nowrap;
+}
+.brand small {
+  display: block; font-family: var(--font-ui); font-size: 11px;
+  letter-spacing: .22em; color: var(--ochre); margin-top: 2px;
+}
+.top-left .rule { width: 1px; height: 26px; background: rgba(110, 90, 69, .3); }
+.road-meta { min-width: 0; }
+.road-meta b {
+  display: block; font-family: var(--font-body); font-weight: 400;
+  font-size: clamp(15px, 1.4vw, 19px); letter-spacing: .08em; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.road-meta span {
+  display: block; color: var(--ochre); font-family: var(--font-ui);
+  font-size: 11px; letter-spacing: .18em; margin-top: 2px;
+}
+.top-progress { display: flex; align-items: center; gap: 8px; }
+.pin {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: 1px solid rgba(110, 90, 69, .48); color: var(--ochre);
+  font-family: var(--font-title); font-size: 17px; position: relative;
+  background: rgba(250, 245, 235, .42);
+}
+.pin.is-active { border-color: var(--red); color: var(--red); }
+.pin.is-done {
+  background: var(--red); border-color: var(--red); color: #fbf5e9;
+}
+.pin.is-done::after {
+  content: ""; position: absolute; inset: 3px; border: 1px solid rgba(251, 245, 233, .55);
+}
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tool-btn {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  color: var(--ink-soft); font-family: var(--font-ui); font-size: clamp(12px, .95vw, 14px);
+  letter-spacing: .08em; padding: 6px 8px; border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+.tool-btn:hover { color: var(--red); border-bottom-color: rgba(158, 43, 37, .5); }
+.screen {
+  position: relative; z-index: 2; flex: 1;
+  display: flex; flex-direction: column;
+  padding: clamp(20px, 3vw, 38px) clamp(20px, 4vw, 66px) clamp(12px, 2vw, 24px);
+}
+.footer {
+  position: relative; z-index: 3;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 14px;
+  padding: 0 clamp(20px, 4vw, 66px) clamp(10px, 1.8vw, 18px);
+  color: var(--ochre); font-family: var(--font-ui);
+  font-size: clamp(10px, .88vw, 13px); letter-spacing: .05em; line-height: 1.7;
+}
+.footer .hint { text-align: right; }
+.eyebrow {
+  margin: 0 0 10px; color: var(--red); font-family: var(--font-ui);
+  font-size: clamp(11px, 1vw, 14px); letter-spacing: .32em;
+}
+.text-btn {
+  appearance: none; border: 0; background: transparent; color: var(--red);
+  font-family: var(--font-ui); font-size: 13px; letter-spacing: .08em;
+  border-bottom: 1px solid rgba(158, 43, 37, .45); padding: 2px 0; cursor: pointer;
+}
+.text-btn:hover { color: var(--red-dark); border-bottom-color: var(--red-dark); }
+
+/* ---------- cover ---------- */
+.cover {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  align-items: center; gap: clamp(18px, 4vw, 60px);
+  padding-top: clamp(6px, 2vh, 20px);
+}
+.cover-copy { max-width: 520px; padding-left: clamp(0px, 2vw, 24px); }
+.cover-kicker {
+  font-family: var(--font-ui); color: var(--ochre); font-size: clamp(11px, 1vw, 14px);
+  letter-spacing: .3em; margin-bottom: 18px;
+}
+.cover-copy h1 {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: clamp(38px, 5.2vw, 78px); line-height: 1.38;
+  letter-spacing: .04em; margin: 0 0 18px; color: var(--ink);
+}
+.cover-copy h1 em {
+  font-style: normal; color: var(--red);
+  border-bottom: 3px double rgba(158, 43, 37, .55); padding-bottom: 2px;
+}
+.cover-sub {
+  font-size: clamp(17px, 1.5vw, 22px); color: var(--ochre);
+  letter-spacing: .18em; margin: 0 0 clamp(24px, 4vh, 44px);
+}
+.cover-roads {
+  display: flex; gap: clamp(10px, 1.6vw, 20px); flex-wrap: wrap;
+  border-top: 1px solid rgba(110, 90, 69, .26); padding-top: 16px; margin-bottom: 24px;
+}
+.cover-roads span {
+  font-family: var(--font-ui); font-size: 12px; color: var(--ochre); letter-spacing: .12em;
+}
+.cover-roads b { font-family: var(--font-title); font-size: 18px; font-weight: 400; margin-left: 4px; }
+.enter-btn {
+  appearance: none; cursor: pointer; position: relative;
+  display: inline-flex; align-items: center; gap: 18px;
+  background: rgba(250, 245, 235, .42);
+  border: 1px solid var(--red); border-left: 4px solid var(--red);
+  color: var(--red); padding: 13px 24px 13px 20px;
+  font-family: var(--font-title); font-size: clamp(25px, 2.4vw, 34px);
+  letter-spacing: .2em;
+  transition: background .25s, color .25s, transform .25s;
+}
+.enter-btn:hover { background: var(--red); color: #fbf5e9; transform: translateY(-2px); }
+.enter-btn:disabled { opacity: .58; cursor: default; transform: none; }
+.enter-btn:disabled:hover { background: rgba(250, 245, 235, .42); color: var(--red); transform: none; }
+.enter-btn .enter-mark {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 1px solid currentColor; font-size: 19px; letter-spacing: 0;
+}
+.intro-status {
+  display: flex; align-items: center; gap: 14px; margin-top: 14px;
+  color: var(--ochre); font-family: var(--font-ui); font-size: 12px;
+  letter-spacing: .08em;
+}
+.intro-status span { color: var(--red); letter-spacing: .2em; }
+.intro-status .text-btn { color: var(--red); border-bottom: 1px solid rgba(158, 43, 37, .35); font-size: 12px; }
+.cover-note {
+  color: var(--ochre); font-family: var(--font-ui); font-size: 11px;
+  letter-spacing: .08em; line-height: 1.8; margin: 18px 0 0;
+}
+.cover-visual {
+  position: relative; align-self: stretch; min-height: min(64vh, 620px);
+  display: flex; align-items: center; justify-content: center;
+}
+.cover-panel {
+  position: relative; display: flex; align-items: flex-end; gap: clamp(10px, 1.8vw, 22px);
+  padding: clamp(18px, 2.4vw, 32px) clamp(12px, 2vw, 26px);
+  background: linear-gradient(180deg, rgba(250, 245, 235, .74), rgba(243, 235, 221, .38));
+  border: 1px solid rgba(110, 90, 69, .28);
+  box-shadow: 0 22px 60px rgba(60, 45, 30, .08);
+}
+.cover-panel::before {
+  content: ""; position: absolute; inset: 7px; border: 1px solid rgba(110, 90, 69, .18);
+  pointer-events: none;
+}
+.cover-title {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-title); font-weight: 400;
+  font-size: clamp(56px, 8.2vh, 98px); line-height: 1.02; letter-spacing: .12em;
+  margin: 0; color: var(--ink); text-shadow: 0 2px 0 rgba(255, 255, 255, .35);
+}
+.cover-seal {
+  width: clamp(52px, 5.4vw, 76px); aspect-ratio: 1;
+  display: grid; place-items: center;
+  background: var(--red); color: #fbf5e9;
+  font-family: var(--font-title); font-size: clamp(28px, 3vw, 40px);
+  transform: rotate(4deg); margin-bottom: 6px;
+  box-shadow: inset 0 0 0 3px rgba(251, 245, 233, .28), 0 10px 20px rgba(90, 25, 20, .12);
+}
+.cover-caption {
+  writing-mode: vertical-rl; font-family: var(--font-ui); font-size: 12px;
+  letter-spacing: .24em; color: var(--ochre); margin: 4px 0 0 2px;
+  align-self: flex-start;
+}
+
+/* ---------- sign ---------- */
+.sign { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.2vh, 26px); }
+.sign-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 22px; padding-bottom: 14px; border-bottom: 1px solid rgba(110, 90, 69, .3);
+}
+.sign-head h2 {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: clamp(25px, 2.9vw, 40px); letter-spacing: .04em; margin: 0 0 8px;
+}
+.sign-hint { margin: 0; color: var(--ochre); font-family: var(--font-ui); font-size: clamp(12px, 1vw, 14px); letter-spacing: .06em; line-height: 1.8; }
+.seal-btn {
+  appearance: none; cursor: pointer; position: relative; flex: none;
+  border: 2px double var(--red); background: rgba(250, 245, 235, .58); color: var(--red);
+  font-family: var(--font-title); font-size: clamp(23px, 2vw, 30px);
+  letter-spacing: .16em; padding: 10px 20px;
+  transition: background .25s, color .25s, transform .25s;
+}
+.seal-btn:hover { background: var(--red); color: #fbf5e9; transform: translateY(-2px); }
+.roads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 32px); }
+.road-plaque {
+  appearance: none; cursor: pointer; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  min-height: clamp(310px, 51vh, 540px);
+  padding: clamp(16px, 1.8vw, 24px) clamp(12px, 1.6vw, 22px) 16px;
+  background:
+    linear-gradient(90deg, rgba(110, 90, 69, .08), transparent 18%, transparent 82%, rgba(110, 90, 69, .08)),
+    linear-gradient(180deg, #fbf5e9, #efe2cd);
+  border: 1px solid #bcab91;
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .24), 0 16px 38px rgba(60, 45, 30, .09);
+  color: var(--ink);
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.road-plaque::before {
+  content: ""; position: absolute; top: 9px; left: 50%; width: 7px; height: 7px;
+  transform: translateX(-50%); border-radius: 50%;
+  background: #8b7456; box-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+}
+.road-plaque::after {
+  content: ""; position: absolute; inset: 8px; border: 1px solid rgba(110, 90, 69, .16);
+  pointer-events: none;
+}
+.road-plaque:hover { transform: translateY(-6px); border-color: rgba(158, 43, 37, .65); box-shadow: 0 24px 50px rgba(60, 45, 30, .14); }
+.road-plaque.is-done { filter: saturate(.84); }
+.plaque-num {
+  font-family: var(--font-ui); color: var(--ochre); font-size: 12px;
+  letter-spacing: .24em; margin-top: 4px;
+}
+.plaque-title {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--font-title); font-weight: 400;
+  font-size: clamp(38px, 4.3vw, 62px); line-height: 1.02; letter-spacing: .14em;
+  margin: auto 0; color: var(--ink); min-height: 4.4em;
+}
+.plaque-hook {
+  font-family: var(--font-ui); color: var(--ochre); font-size: clamp(12px, 1vw, 15px);
+  letter-spacing: .08em; text-align: center; line-height: 1.8;
+}
+.plaque-enter {
+  font-family: var(--font-ui); color: var(--red); font-size: 12px; letter-spacing: .14em;
+  border-top: 1px solid rgba(110, 90, 69, .26); width: 100%; text-align: center;
+  padding-top: 10px;
+}
+.stamp {
+  display: inline-grid; place-items: center;
+  color: var(--red); border: 3px double var(--red);
+  font-family: var(--font-title); letter-spacing: .08em; line-height: 1.1;
+  background: rgba(243, 235, 221, .62);
+  mix-blend-mode: multiply;
+}
+.stamp-plaque {
+  position: absolute; right: 12%; top: 17%; transform: rotate(-8deg);
+  font-size: clamp(18px, 1.7vw, 24px); padding: 5px 8px;
+  opacity: .9;
+}
+.sign-note {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  color: var(--ochre); font-family: var(--font-ui); font-size: 12px; letter-spacing: .06em;
+  border-top: 1px solid rgba(110, 90, 69, .2); padding-top: 12px;
+}
+.sign-note .stamp-word { color: var(--red); font-family: var(--font-title); font-size: 18px; letter-spacing: .1em; }
+
+/* ---------- road ---------- */
+.road-scene {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(300px, .68fr);
+  align-items: end; gap: clamp(18px, 3vw, 42px); padding-top: clamp(8px, 2vh, 26px);
+}
+.dialogue-card {
+  position: relative; max-width: min(880px, 64vw);
+  padding: clamp(20px, 2.2vw, 32px) clamp(22px, 2.5vw, 36px) 14px;
+  background: linear-gradient(180deg, rgba(251, 246, 236, .97), rgba(244, 235, 220, .96));
+  border: 1px solid rgba(110, 90, 69, .38);
+  box-shadow: 0 18px 46px rgba(50, 35, 20, .13);
+  animation: inkIn .45s ease both;
+}
+.dialogue-card::before {
+  content: ""; position: absolute; inset: 7px; border: 1px solid rgba(110, 90, 69, .18);
+  pointer-events: none;
+}
+.quote-mark {
+  position: absolute; top: -2px; right: 18px; font-family: var(--font-body);
+  font-size: 64px; line-height: 1; color: rgba(158, 43, 37, .24);
+  pointer-events: none;
+}
+.speaker { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative; z-index: 1; }
+.speaker-seal {
+  width: 47px; height: 47px; flex: none; display: grid; place-items: center;
+  background: var(--red); color: #fbf5e9; border-radius: 2px;
+  font-family: var(--font-title); font-size: 25px;
+  box-shadow: inset 0 0 0 3px rgba(251, 245, 233, .22);
+}
+.speaker-name {
+  color: var(--ochre); font-family: var(--font-ui); font-size: 13px;
+  letter-spacing: .18em;
+}
+.speaker-name b { display: block; color: var(--ink); font-family: var(--font-body); font-weight: 400; font-size: 18px; letter-spacing: .08em; margin-bottom: 2px; }
+.beats {
+  position: relative; z-index: 1;
+  font-size: clamp(20px, 2.05vw, 31px); line-height: 1.92;
+  letter-spacing: .01em; max-height: 43vh; overflow: auto; padding-right: 4px;
+  scrollbar-width: thin; scrollbar-color: rgba(110, 90, 69, .28) transparent;
+}
+.beat { margin: 0 0 .62em; color: rgba(31, 27, 22, .28); transition: color .35s ease; }
+.beat:last-child { margin-bottom: 0; }
+.beat.is-past { color: rgba(31, 27, 22, .78); }
+.beat.is-current { color: var(--ink); }
+.beat-role {
+  display: inline-block; margin-right: 10px; padding: 0 6px;
+  border: 1px solid rgba(158, 43, 37, .42); color: var(--red);
+  font-family: var(--font-ui); font-size: .48em; letter-spacing: .12em;
+  vertical-align: .18em;
+}
+.dialogue-tools {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(110, 90, 69, .24);
+  position: relative; z-index: 1;
+}
+.audio-bar {
+  flex: 1; min-width: 90px; height: 18px; position: relative; cursor: pointer;
+  display: flex; align-items: center;
+}
+.audio-bar::before { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(110, 90, 69, .2); }
+.audio-bar .fill { position: absolute; left: 0; height: 2px; width: 0; background: var(--red); transition: width .12s linear; }
+.mini-btn {
+  appearance: none; border: 0; background: transparent; color: var(--ochre);
+  font-family: var(--font-ui); font-size: 12px; letter-spacing: .08em;
+  cursor: pointer; padding: 3px 0; border-bottom: 1px solid transparent;
+}
+.mini-btn:hover { color: var(--red); border-bottom-color: rgba(158, 43, 37, .4); }
+.beat-count { color: rgba(110, 90, 69, .8); font-family: var(--font-ui); font-size: 11px; letter-spacing: .12em; white-space: nowrap; }
+.text-only-label { color: var(--ochre); font-family: var(--font-ui); font-size: 12px; letter-spacing: .12em; }
+.choice-area { align-self: end; justify-self: end; width: 100%; max-width: min(650px, 37vw); }
+.choice-pending {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  border: 1px dashed rgba(110, 90, 69, .42); background: rgba(250, 245, 235, .76);
+  padding: 16px 18px; color: var(--ochre); font-family: var(--font-ui); font-size: 13px;
+  letter-spacing: .05em;
+}
+.choice-stack { display: flex; flex-direction: column; gap: 10px; }
+.choice-btn {
+  appearance: none; cursor: pointer; display: flex; align-items: flex-start; gap: 13px;
+  width: 100%; text-align: left; color: var(--ink);
+  background: rgba(250, 245, 235, .93);
+  border: 1px solid rgba(158, 43, 37, .52); border-left: 4px solid var(--red);
+  padding: 14px 16px; font-family: var(--font-body);
+  font-size: clamp(17px, 1.5vw, 23px); line-height: 1.62;
+  transition: background .22s ease, color .22s ease, transform .22s ease;
+}
+.choice-btn:hover { background: var(--red); color: #fbf5e9; transform: translateX(2px); }
+.choice-key {
+  flex: none; width: 27px; height: 27px; display: grid; place-items: center;
+  border: 1px solid currentColor; font-family: var(--font-ui); font-size: 14px;
+  font-weight: 600; margin-top: 1px;
+}
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.seal-choice {
+  appearance: none; cursor: pointer; position: relative;
+  min-height: clamp(106px, 15vh, 166px);
+  border: 2px double var(--red); background: rgba(250, 245, 235, .82); color: var(--red);
+  font-family: var(--font-title); font-size: clamp(38px, 3.6vw, 58px);
+  letter-spacing: .16em; line-height: 1.1;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+.seal-choice:hover { background: var(--red); color: #fbf5e9; transform: translateY(-2px); }
+.seal-choice .key {
+  position: absolute; top: 9px; left: 10px; width: 22px; height: 22px;
+  display: grid; place-items: center; border: 1px solid currentColor;
+  font-family: var(--font-ui); font-size: 11px; letter-spacing: 0;
+  opacity: .75;
+}
+.feedback-actions {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border-left: 3px solid var(--red); background: rgba(250, 245, 235, .78);
+  padding: 14px 18px;
+}
+.feedback-actions p { margin: 0; color: var(--ochre); font-family: var(--font-ui); font-size: 13px; line-height: 1.7; flex: 1; }
+.retry-btn {
+  appearance: none; cursor: pointer; flex: none;
+  border: 2px double var(--red); background: transparent; color: var(--red);
+  font-family: var(--font-title); font-size: 24px; letter-spacing: .1em; padding: 7px 16px;
+}
+.retry-btn:hover { background: var(--red); color: #fbf5e9; }
+.collapse-note { color: var(--ochre); font-family: var(--font-ui); font-size: 13px; letter-spacing: .1em; }
+
+/* ---------- final ---------- */
+.final-screen {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: clamp(16px, 3vh, 30px); position: relative;
+}
+.final-seal {
+  width: clamp(64px, 7vw, 92px); aspect-ratio: 1; display: grid; place-items: center;
+  background: var(--red); color: #fbf5e9; font-family: var(--font-title);
+  font-size: clamp(38px, 4vw, 54px); transform: rotate(-5deg);
+  box-shadow: inset 0 0 0 4px rgba(251, 245, 233, .24), 0 12px 26px rgba(90, 25, 20, .12);
+}
+.final-question {
+  font-family: var(--font-body); font-weight: 400;
+  font-size: clamp(32px, 4vw, 62px); line-height: 1.75; letter-spacing: .04em;
+  max-width: 15em; margin: 0; text-wrap: balance;
+}
+.final-lead { color: var(--ochre); font-family: var(--font-ui); font-size: clamp(12px, 1vw, 15px); letter-spacing: .2em; margin: 0; }
+.final-roads {
+  display: flex; gap: clamp(18px, 4vw, 56px); flex-wrap: wrap; justify-content: center;
+  padding-top: 8px;
+}
+.final-road {
+  position: relative; color: rgba(31, 27, 22, .38);
+  font-family: var(--font-title); font-size: clamp(19px, 1.9vw, 28px); letter-spacing: .12em;
+}
+.final-road small {
+  display: block; margin-top: 4px; color: rgba(158, 43, 37, .58);
+  font-family: var(--font-ui); font-size: 10px; letter-spacing: .18em;
+}
+.final-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.final-actions .text-btn { font-size: 13px; }
+.final-credit { color: var(--ochre); font-family: var(--font-ui); font-size: 11px; letter-spacing: .06em; margin-top: 8px; }
+
+/* ---------- modal ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  padding: 20px; background: rgba(31, 27, 22, .32);
+}
+.modal-paper {
+  position: relative; width: min(760px, 92vw); background: var(--paper-2);
+  border: 1px solid #b9a78e; padding: clamp(28px, 4vw, 48px);
+  box-shadow: 0 30px 80px rgba(30, 20, 10, .28);
+  animation: modalIn .38s ease both;
+}
+.modal-paper::before {
+  content: ""; position: absolute; inset: 8px; border: 1px solid rgba(110, 90, 69, .22);
+  pointer-events: none;
+}
+.modal-paper .eyebrow { margin-bottom: 8px; }
+.modal-road { color: var(--ochre); font-family: var(--font-ui); font-size: 12px; letter-spacing: .16em; margin: 0 0 18px; }
+.modal-conclusion {
+  font-size: clamp(22px, 2.1vw, 29px); line-height: 1.85; letter-spacing: .02em;
+  margin: 0 0 24px; position: relative; z-index: 1; text-wrap: balance;
+}
+.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; position: relative; z-index: 1; }
+.modal-actions .seal-btn { font-size: clamp(20px, 1.8vw, 26px); padding: 8px 16px; }
+.stamp-big {
+  position: absolute; top: -22px; right: -14px; z-index: 2;
+  transform: rotate(7deg); font-size: clamp(24px, 2.8vw, 38px);
+  padding: 8px 12px; border-width: 3px;
+  animation: stampIn .55s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+.reset-title { font-family: var(--font-title); font-size: clamp(30px, 3vw, 40px); margin: 0 0 14px; letter-spacing: .08em; }
+.reset-copy { color: var(--ochre); font-family: var(--font-ui); font-size: 14px; line-height: 1.9; margin: 0 0 24px; }
+.notice {
+  position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 70;
+  background: rgba(158, 43, 37, .94); color: #fbf5e9;
+  padding: 8px 14px; font-family: var(--font-ui); font-size: 12px; letter-spacing: .06em;
+  box-shadow: 0 6px 18px rgba(60, 20, 15, .2);
+}
+.fade-out { opacity: 0 !important; }
+@keyframes inkIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes stampIn {
+  0% { opacity: 0; transform: scale(1.45) rotate(3deg); }
+  65% { opacity: 1; transform: scale(.96) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(7deg); }
+}
+@media (max-width: 900px) {
+  .cover { grid-template-columns: 1fr; align-items: end; }
+  .cover-visual { order: -1; min-height: 34vh; }
+  .cover-panel { padding: 12px 18px; }
+  .cover-title { font-size: 48px; }
+  .cover-copy h1 { font-size: clamp(34px, 8vw, 52px); }
+  .sign { justify-content: flex-start; }
+  .sign-head { align-items: flex-start; flex-direction: column; }
+  .roads { grid-template-columns: 1fr; }
+  .road-plaque { min-height: 0; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 18px 20px 12px; }
+  .plaque-num { margin: 0; flex: none; }
+  .plaque-title { writing-mode: horizontal-tb; min-height: 0; font-size: 36px; margin: 2px 0 4px; white-space: nowrap; }
+  .plaque-hook { text-align: left; max-width: none; }
+  .plaque-enter { width: 100%; border-top: 1px solid rgba(110,90,69,.26); border-left: 0; padding: 8px 0 0; text-align: left; margin-top: 4px; }
+  .road-scene { grid-template-columns: 1fr; align-items: stretch; gap: 12px; }
+  .dialogue-card { max-width: none; }
+  .beats { max-height: 34vh; }
+  .choice-area { max-width: none; justify-self: stretch; }
+  .choice-btn { font-size: 17px; }
+  .seal-choice { min-height: 92px; font-size: 38px; }
+  .topbar { flex-wrap: wrap; gap: 8px 14px; }
+  .top-progress { order: 3; }
+  .top-actions { margin-left: auto; }
+  .screen { padding-top: 12px; }
+  .footer { font-size: 10px; }
+  .footer .hint { display: none; }
+  .modal-paper { padding: 28px 24px; }
+  .stamp-big { top: -14px; right: -6px; }
+}
+@media (max-width: 560px) {
+  .top-progress { display: none; }
+  .cover-visual { min-height: 27vh; }
+  .cover-title { font-size: 37px; }
+  .cover-caption { display: none; }
+  .cover-sub { font-size: 16px; }
+  .cover-roads { gap: 8px 14px; }
+  .road-meta b { max-width: 42vw; }
+  .brand { font-size: 18px; }
+  .brand small { display: none; }
+  .top-actions .tool-btn { padding: 5px 4px; }
+  .beats { font-size: 19px; line-height: 1.85; max-height: 31vh; }
+  .choice-row { grid-template-columns: 1fr 1fr; }
+  .seal-choice { font-size: 31px; min-height: 82px; }
+  .dialogue-tools { gap: 8px; }
+  .audio-bar { min-width: 60px; }
+  .beat-count { display: none; }
+  .final-question { font-size: 30px; }
+  .final-roads { gap: 12px 24px; }
+}
+@media (max-height: 720px) and (min-width: 901px) {
+  .cover-title { font-size: 62px; }
+  .cover-copy h1 { font-size: 48px; }
+  .road-plaque { min-height: 300px; }
+  .plaque-title { font-size: 42px; }
+  .beats { font-size: clamp(18px, 1.7vw, 25px); max-height: 37vh; }
+  .dialogue-card { padding-top: 16px; }
+  .speaker-seal { width: 38px; height: 38px; font-size: 21px; }
+  .seal-choice { min-height: 96px; font-size: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+html.no-anim *, html.no-anim *::before, html.no-anim *::after {
+  animation: none !important; transition: none !important;
+}
+html.no-anim .bg img { opacity: .95 !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-screen="cover">
+  <div class="bg" aria-hidden="true"><img id="bg-img" src="assets/img/road1.jpg" class="is-ready" alt=""></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="topbar" hidden>
+    <div class="top-left" id="top-left"></div>
+    <div class="top-progress" id="top-progress"></div>
+    <div class="top-actions" id="top-actions"></div>
+  </header>
+
+  <main class="screen" id="screen" aria-live="polite"></main>
+  <footer class="footer" id="footer"><span id="footer-left"></span><span class="hint" id="footer-right"></span></footer>
+</div>
+
+<div id="modal-root"></div>
+<audio id="voice" preload="auto" playsinline></audio>
+
+<script id="story-data" type="application/json">{"meta":{"title":"向时代问路","subtitle":"三条道路 · 一次抉择","enter":"进入","signHint":"任选一条路，走到底。三条都走过，再来回答最后一个问题。","signTitle":"三岔路口","finalLabel":"路在何方？","finalQuestion":"刘伯承救国为民的道路，究竟在哪？","stamp":"此路不通","credit":"历史情境演绎 · 台词为教学化重构"},"roles":{"warlord":{"label":"军中同袍","seal":"军"},"sun":{"label":"孙先生","seal":"孙"},"zhang":{"label":"张謇","seal":"謇"},"narrator":{"label":"旁白","seal":"白"}},"roads":[{"id":"r1","label":"道路一","title":"武装救国","hook":"拉队伍，出川去","bg":"assets/img/road1.jpg","intro":"r1_intro","summary":"r1_summary"},{"id":"r2","label":"道路二","title":"民主共和","hook":"护法，护共和","bg":"assets/img/road2.jpg","intro":"r2_intro","summary":"r2_summary"},{"id":"r3","label":"道路三","title":"实业救国","hook":"办厂修路，国富民安","bg":"assets/img/road3.jpg","intro":"r3_intro","summary":"r3_summary"}],"clips":[{"id":"intro","role":"narrator","text":"导入语","tts_text":"导入语","provided":true,"file":"assets/audio/intro.mp3","duration":14.916},{"id":"r1_intro","role":"warlord","text":"刘团长！这世道，讲道理没用，讲实力。吴佩孚、张作霖，手里有枪，说话就响。你在川东九战九捷，这就是本钱！拉队伍，出川去，何愁没有局面？","tts_text":"刘团长！这世道，讲道理没用，讲实力。吴佩孚、张作霖，手里有枪，说话就响。你在川东九战九捷，这就是本钱！拉队伍，出川去，何愁没有局面？","provided":true,"file":"assets/audio/r1_intro.mp3","duration":13.793},{"id":"r1_setback","role":"narrator","text":"队伍拉起来了。可是遍地都是军阀，争夺的代价，落在了人民头上。","tts_text":"队伍拉起来了。可是遍地都是军阀，争夺的代价，落在了人民头上。","silent":true},{"id":"r1_collapse","role":"narrator","text":"枪越拉越多，仗越打越乱。打来打去，争的是地盘；苦的，还是百姓。","tts_text":"枪越拉越多，仗越打越乱。打来打去，争的是地盘；苦的，还是百姓。","silent":true},{"id":"r1_question","role":"narrator","text":"为何不走？是因为军阀的枪，争的是什么？","tts_text":"为何不走？是因为军阀的枪，争的是什么？","silent":true},{"id":"r1_wrong_b","role":"narrator","text":"军阀口中也喊“救民”，可枪口对准的，往往是百姓。争地盘、争私利，才是他们的本相。","tts_text":"军阀口中也喊“救民”，可枪口对准的，往往是百姓。争地盘、争私利，才是他们的本相。","silent":true},{"id":"r1_summary","role":"narrator","text":"靠封建旧军阀的武装救国之路走不通！","tts_text":"靠封建旧军阀的武装救国之路走不通！","provided":true,"file":"assets/audio/r1_summary.mp3","duration":4.493},{"id":"r2_intro","role":"narrator","text":"民国六年，约法破碎，国会解散。孙中山先生一声“护法”——要请回约法，请回国会！共和在，民国就不亡，人民就有出路！","tts_text":"民国六年，约法破碎，国会解散。孙中山先生一声“护法”——要请回约法，请回国会！共和在，民国就不亡，人民就有出路！","provided":true,"file":"assets/audio/r2_intro.mp3","duration":14.002},{"id":"r2_setback_1","role":"narrator","text":"护法运动失败。孙中山慨然长叹——","tts_text":"护法运动失败。孙中山慨然长叹——","silent":true},{"id":"r2_setback_2","role":"sun","text":"南与北，如一丘之貉！","tts_text":"南与北，如一丘之貉！","silent":true},{"id":"r2_collapse","role":"narrator","text":"国会未复，约法未行；一纸宣言，抵不过南北军阀的枪。","tts_text":"国会未复，约法未行；一纸宣言，抵不过南北军阀的枪。","silent":true},{"id":"r2_question","role":"narrator","text":"有人说，孙中山坚持的民主共和之路，虽屡屡受挫，却影响深远。你如何理解？","tts_text":"有人说，孙中山坚持的民主共和之路，虽屡屡受挫，却影响深远。你如何理解？","silent":true},{"id":"r2_wrong_a","role":"narrator","text":"护法依靠的仍是军阀，最终失败，并未从根本上动摇北洋统治。“影响深远”不等于“根本动摇”。","tts_text":"护法依靠的仍是军阀，最终失败，并未从根本上动摇北洋统治。“影响深远”不等于“根本动摇”。","silent":true},{"id":"r2_wrong_c","role":"narrator","text":"护法运动的失败恰恰说明：依靠旧军阀、照搬西方共和制度，在旧中国走不通。","tts_text":"护法运动的失败恰恰说明：依靠旧军阀、照搬西方共和制度，在旧中国走不通。","silent":true},{"id":"r2_summary","role":"narrator","text":"孙先生为民，精神感人；但资产阶级力量薄弱，依靠旧军阀的民主共和之路走不通！","tts_text":"孙先生为民，精神感人；但资产阶级力量薄弱，依靠旧军阀的民主共和之路走不通！","provided":true,"file":"assets/audio/r2_summary.mp3","duration":10.083},{"id":"r3_intro","role":"zhang","text":"兵连祸结，根子在穷啊！办厂修路，国富民安，洋人便不敢小瞧。实业，才是治本之策！","tts_text":"兵连祸结，根子在穷啊！办厂修路，国富民安，洋人便不敢小瞧。实业，才是治本之策！","provided":true,"file":"assets/audio/r3_intro.mp3","duration":14.838},{"id":"r3_setback","role":"narrator","text":"随着欧洲战事结束，列强卷土重来，军阀混战不断，民族工业很快萧条。","tts_text":"随着欧洲战事结束，列强卷土重来，军阀混战不断，民族工业很快萧条。","silent":true},{"id":"r3_collapse","role":"narrator","text":"欧战一停，洋货卷土重来；纱厂一家接一家，熄了火。","tts_text":"欧战一停，洋货卷土重来；纱厂一家接一家，熄了火。","silent":true},{"id":"r3_question","role":"narrator","text":"实业救国道路，为何在旧中国行不通？","tts_text":"实业救国道路，为何在旧中国行不通？","silent":true},{"id":"r3_wrong_b","role":"narrator","text":"列强卷土重来只是外因；帝国主义与封建主义的双重压迫，才是民族工业长不大的根子。","tts_text":"列强卷土重来只是外因；帝国主义与封建主义的双重压迫，才是民族工业长不大的根子。","silent":true},{"id":"r3_summary","role":"narrator","text":"民族工业虽有发展，却因帝国主义、封建主义的双重压迫，在旧中国长不成参天大树！","tts_text":"民族工业虽有发展，却因帝国主义、封建主义的双重压迫，在旧中国长不成参天大树！","provided":true,"file":"assets/audio/r3_summary.mp3","duration":11.938},{"id":"final_question","role":"narrator","text":"刘伯承救国为民的道路，究竟在哪？","tts_text":"刘伯承救国为民的道路，究竟在哪？","silent":true}],"nodes":{"r1_intro":{"type":"scene","road":"r1","bg":"assets/img/road1.jpg","beats":["r1_intro"],"choices":[{"key":"A","label":"走","to":"r1_setback"},{"key":"B","label":"不走","to":"r1_question"}]},"r1_setback":{"type":"scene","road":"r1","bg":"assets/img/road1.jpg","beats":["r1_setback"],"choices":[{"key":"A","label":"继续走","to":"r1_collapse"},{"key":"B","label":"不走","to":"r1_intro","replay":false}]},"r1_collapse":{"type":"collapse","road":"r1","bg":"assets/img/road1.jpg","beats":["r1_collapse"],"autoNext":"r1_summary"},"r1_question":{"type":"question","road":"r1","bg":"assets/img/road1.jpg","beats":["r1_question"],"choices":[{"key":"A","label":"地盘与私利","to":"r1_summary","correct":true},{"key":"B","label":"救民于水火","to":"r1_wrong_b"}]},"r1_wrong_b":{"type":"feedback","road":"r1","bg":"assets/img/road1.jpg","beats":["r1_wrong_b"],"returnTo":"r1_question"},"r1_summary":{"type":"summary","road":"r1","clip":"r1_summary","conclusion":"靠封建旧军阀的武装救国之路走不通！"},"r2_intro":{"type":"scene","road":"r2","bg":"assets/img/road2.jpg","beats":["r2_intro"],"choices":[{"key":"A","label":"走","to":"r2_setback"},{"key":"B","label":"不走","to":"r2_question"}]},"r2_setback":{"type":"scene","road":"r2","bg":"assets/img/road2.jpg","beats":["r2_setback_1","r2_setback_2"],"choices":[{"key":"A","label":"继续走","to":"r2_collapse"},{"key":"B","label":"不走","to":"r2_intro","replay":false}]},"r2_collapse":{"type":"collapse","road":"r2","bg":"assets/img/road2.jpg","beats":["r2_collapse"],"autoNext":"r2_summary"},"r2_question":{"type":"question","road":"r2","bg":"assets/img/road2.jpg","beats":["r2_question"],"choices":[{"key":"A","label":"民主共和之路从根本上动摇了北洋军阀的统治","to":"r2_wrong_a"},{"key":"B","label":"孙中山愈挫愈奋的精神感染了革命志士，为后来的探索提供了力量","to":"r2_summary","correct":true},{"key":"C","label":"民主共和之路影响深远，说明在中国实行西方共和制度是可行的出路","to":"r2_wrong_c"}]},"r2_wrong_a":{"type":"feedback","road":"r2","bg":"assets/img/road2.jpg","beats":["r2_wrong_a"],"returnTo":"r2_question"},"r2_wrong_c":{"type":"feedback","road":"r2","bg":"assets/img/road2.jpg","beats":["r2_wrong_c"],"returnTo":"r2_question"},"r2_summary":{"type":"summary","road":"r2","clip":"r2_summary","conclusion":"孙先生为民，精神感人；但资产阶级力量薄弱，依靠旧军阀的民主共和之路走不通！"},"r3_intro":{"type":"scene","road":"r3","bg":"assets/img/road3.jpg","beats":["r3_intro"],"choices":[{"key":"A","label":"走","to":"r3_setback"},{"key":"B","label":"不走","to":"r3_question"}]},"r3_setback":{"type":"scene","road":"r3","bg":"assets/img/road3.jpg","beats":["r3_setback"],"choices":[{"key":"A","label":"继续走","to":"r3_collapse"},{"key":"B","label":"不走","to":"r3_intro","replay":false}]},"r3_collapse":{"type":"collapse","road":"r3","bg":"assets/img/road3.jpg","beats":["r3_collapse"],"autoNext":"r3_summary"},"r3_question":{"type":"question","road":"r3","bg":"assets/img/road3.jpg","beats":["r3_question"],"choices":[{"key":"A","label":"帝国主义和封建主义双重压迫，使民族工业在旧中国无法获得独立、充分的发展","to":"r3_summary","correct":true},{"key":"B","label":"实业救国之所以行不通，是因为第一次世界大战结束后，欧洲列强卷土重来，属于时机不巧","to":"r3_wrong_b"}]},"r3_wrong_b":{"type":"feedback","road":"r3","bg":"assets/img/road3.jpg","beats":["r3_wrong_b"],"returnTo":"r3_question"},"r3_summary":{"type":"summary","road":"r3","clip":"r3_summary","conclusion":"民族工业虽有发展，却因帝国主义、封建主义的双重压迫，在旧中国长不成参天大树！"},"final":{"type":"final","bg":"assets/img/road3.jpg","clip":"final_question","question":"刘伯承救国为民的道路，究竟在哪？"}}}</script>
+
+<script>
+(() => {
+  "use strict";
+
+  const storyEl = document.getElementById("story-data");
+  let story;
+  try {
+    story = JSON.parse(storyEl.textContent);
+  } catch (error) {
+    document.getElementById("screen").innerHTML = '<p style="padding:40px;font-size:20px;">课件数据读取失败，请重新生成 index.html。</p>';
+    return;
+  }
+  if (!story || !story.nodes || !story.clips || !story.roads) {
+    document.getElementById("screen").innerHTML = '<p style="padding:40px;font-size:20px;">课件数据不完整。</p>';
+    return;
+  }
+
+  const app = document.getElementById("app");
+  const screenEl = document.getElementById("screen");
+  const topbar = document.getElementById("topbar");
+  const topLeft = document.getElementById("top-left");
+  const topProgress = document.getElementById("top-progress");
+  const topActions = document.getElementById("top-actions");
+  const footerLeft = document.getElementById("footer-left");
+  const footerRight = document.getElementById("footer-right");
+  const bgImg = document.getElementById("bg-img");
+  const modalRoot = document.getElementById("modal-root");
+  const audio = document.getElementById("voice");
+
+  const meta = story.meta;
+  const roles = story.roles || {};
+  const roads = story.roads || [];
+  const roadMap = new Map(roads.map((road) => [road.id, road]));
+  const nodes = story.nodes || {};
+  const clips = new Map(story.clips.map((clip) => [clip.id, clip]));
+  const STORE_KEY = "xswl.v1";
+  const ROAD_ORDER = roads.map((road) => road.id);
+  const DEBUG_PARAMS = new URLSearchParams(location.search);
+  const STATIC = DEBUG_PARAMS.get("static") === "1";
+  if (STATIC) document.documentElement.classList.add("no-anim");
+
+  const state = {
+    mode: "cover",
+    nodeId: null,
+    beatIndex: 0,
+    completed: new Set(),
+    muted: false,
+    choicesVisible: false,
+    modalOpen: false,
+    modalKind: null,
+    summaryNodeId: null,
+    currentRoad: null,
+    introPlaying: false,
+    token: 0,
+    playing: false,
+    audioBroken: false,
+    lastFocus: null,
+    source: ""
+  };
+
+  let audioCtx = null;
+  let noticeTimer = null;
+  let summaryTimer = null;
+
+  const esc = (value) => String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+  const roleLabel = (role) => (roles[role] && roles[role].label) || role || "旁白";
+  const roleSeal = (role) => (roles[role] && roles[role].seal) || "白";
+  const clipOf = (id) => clips.get(id);
+  const clipSrc = (clip) => clip.file || ("assets/audio/" + clip.id + ".mp3");
+  const nodeHasAudio = (node) => Boolean(node && (node.beats || []).some((id) => {
+    const clip = clipOf(id);
+    return Boolean(clip && !clip.silent && clip.file);
+  }));
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.completed)) {
+        data.completed.forEach((id) => { if (roadMap.has(id)) state.completed.add(id); });
+      }
+      state.muted = !!data.muted;
+    } catch (error) { /* private mode / file restrictions: keep defaults */ }
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        completed: [...state.completed],
+        muted: state.muted
+      }));
+    } catch (error) { /* ignore */ }
+  }
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  }
+
+  function sfx(kind) {
+    if (state.muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    master.gain.value = kind === "stamp" ? 0.16 : 0.08;
+    master.connect(audioCtx.destination);
+
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(kind === "stamp" ? 72 : 116, now);
+    osc.frequency.exponentialRampToValueAtTime(kind === "stamp" ? 46 : 72, now + 0.16);
+    oscGain.gain.setValueAtTime(0.0001, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.9, now + 0.008);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === "stamp" ? 0.28 : 0.13));
+    osc.connect(oscGain).connect(master);
+    osc.start(now);
+    osc.stop(now + (kind === "stamp" ? 0.3 : 0.16));
+
+    const length = Math.floor(audioCtx.sampleRate * (kind === "stamp" ? 0.09 : 0.045));
+    const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const noise = audioCtx.createBufferSource();
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = kind === "stamp" ? 560 : 900;
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.value = kind === "stamp" ? 0.28 : 0.12;
+    noise.buffer = buffer;
+    noise.connect(filter).connect(noiseGain).connect(master);
+    noise.start(now);
+  }
+
+  function showNotice(message) {
+    let node = document.getElementById("notice");
+    if (!node) {
+      node = document.createElement("div");
+      node.id = "notice";
+      node.className = "notice";
+      node.setAttribute("role", "status");
+      document.body.appendChild(node);
+    }
+    node.textContent = message;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => node.remove(), 5200);
+  }
+
+  function setBackground(src) {
+    if (!src || state.source === src) return;
+    state.source = src;
+    if (STATIC) {
+      bgImg.src = src;
+      bgImg.classList.add("is-ready");
+      return;
+    }
+    bgImg.classList.remove("is-ready");
+    const loader = new Image();
+    loader.onload = () => {
+      bgImg.src = src;
+      requestAnimationFrame(() => bgImg.classList.add("is-ready"));
+    };
+    loader.src = src;
+  }
+
+  function stopAudio() {
+    state.token += 1;
+    state.playing = false;
+    if (summaryTimer) { clearTimeout(summaryTimer); summaryTimer = null; }
+    try { audio.pause(); } catch (error) { /* ignore */ }
+    audio.onended = null;
+    audio.onerror = null;
+    audio.removeAttribute("src");
+    try { audio.load(); } catch (error) { /* ignore */ }
+    updateAudioBar();
+  }
+
+  function playById(id, onDone) {
+    const clip = clipOf(id);
+    if (!clip) { if (onDone) onDone(); return; }
+    if (clip.silent) { if (onDone) setTimeout(onDone, 0); return; }
+    if (state.muted) { if (onDone) setTimeout(onDone, 120); return; }
+    const token = ++state.token;
+    state.playing = true;
+    state.audioBroken = false;
+    audio.src = clipSrc(clip);
+    audio.currentTime = 0;
+    audio.onended = () => {
+      if (token !== state.token) return;
+      state.playing = false;
+      if (onDone) onDone();
+    };
+    audio.onerror = () => {
+      if (token !== state.token) return;
+      handleAudioFailure();
+    };
+    audio.play().then(() => {
+      updateAudioBar();
+    }).catch(() => {
+      if (token !== state.token) return;
+      handleAudioFailure();
+    });
+  }
+
+  function handleAudioFailure() {
+    if (state.audioBroken) return;
+    state.audioBroken = true;
+    state.playing = false;
+    showNotice("音频缺失或播放被拦截，已切换为字幕阅读。");
+    if (state.mode === "cover" && state.introPlaying) {
+      state.introPlaying = false;
+      showSign();
+      return;
+    }
+    if (state.mode === "road") {
+      markAllBeatsPast();
+      finishBeats();
+    }
+  }
+
+  function updateAudioBar() {
+    const bar = document.querySelector(".audio-bar .fill");
+    if (!bar) return;
+    if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+      bar.style.width = Math.max(0, Math.min(100, (audio.currentTime / audio.duration) * 100)) + "%";
+    } else {
+      bar.style.width = "0%";
+    }
+  }
+
+  function updateSpeaker(role) {
+    const seal = document.querySelector(".speaker-seal");
+    const name = document.querySelector(".speaker-name b");
+    if (seal) seal.textContent = roleSeal(role);
+    if (name) name.textContent = roleLabel(role);
+  }
+
+  function renderBeats(node) {
+    const ids = node.beats || [];
+    const multi = new Set(ids.map((id) => clipOf(id) && clipOf(id).role)).size > 1;
+    let lastRole = null;
+    return ids.map((id, index) => {
+      const clip = clipOf(id);
+      if (!clip) return "";
+      const showRole = multi && clip.role !== lastRole;
+      lastRole = clip.role;
+      return '<p class="beat' + (index === 0 ? " is-current" : "") + '" data-beat="' + index + '">' +
+        (showRole ? '<span class="beat-role">' + esc(roleLabel(clip.role)) + '</span>' : "") +
+        esc(clip.text) + "</p>";
+    }).join("");
+  }
+
+  function markAllBeatsPast() {
+    const beats = [...document.querySelectorAll(".beat")];
+    beats.forEach((beat) => {
+      beat.classList.remove("is-current");
+      beat.classList.add("is-past");
+    });
+    const node = nodes[state.nodeId];
+    if (node && node.beats && node.beats.length) {
+      const last = clipOf(node.beats[node.beats.length - 1]);
+      if (last) updateSpeaker(last.role);
+    }
+  }
+
+  function updateBeatView(index) {
+    const node = nodes[state.nodeId];
+    if (!node) return;
+    const beats = [...document.querySelectorAll(".beat")];
+    beats.forEach((el, i) => {
+      el.classList.toggle("is-past", i < index);
+      el.classList.toggle("is-current", i === index);
+    });
+    const clip = clipOf(node.beats[index]);
+    if (clip) updateSpeaker(clip.role);
+    const counter = document.querySelector(".beat-count");
+    if (counter) counter.textContent = (index + 1) + " / " + node.beats.length;
+    updateAudioBar();
+  }
+
+  function renderTopbar() {
+    if (state.mode === "cover" || state.mode === "final") {
+      topbar.hidden = true;
+      return;
+    }
+    topbar.hidden = false;
+    const road = state.currentRoad ? roadMap.get(state.currentRoad) : null;
+    if (state.mode === "road" && road) {
+      topLeft.innerHTML =
+        '<button class="tool-btn" data-action="sign" aria-label="返回路牌">← 路牌</button>' +
+        '<span class="rule"></span><div class="road-meta"><b>' + esc(road.label + " · " + road.title) +
+        '</b><span>' + esc(road.hook) + "</span></div>";
+    } else {
+      topLeft.innerHTML = '<div class="brand">向时代问路<small>三岔路口</small></div>';
+    }
+    topProgress.innerHTML = roads.map((item, index) => {
+      const done = state.completed.has(item.id);
+      const active = state.currentRoad === item.id;
+      return '<span class="pin' + (done ? " is-done" : "") + (active ? " is-active" : "") +
+        '" title="' + esc(item.label + " · " + item.title) + '">' +
+        esc(["一", "二", "三"][index] || String(index + 1)) + "</span>";
+    }).join("");
+    const actions = [];
+    actions.push('<button class="tool-btn" data-action="mute">' + (state.muted ? "声音：关" : "声音：开") + "</button>");
+    if (state.mode === "road" && nodeHasAudio(nodes[state.nodeId])) actions.push('<button class="tool-btn" data-action="replay-line">重听</button>');
+    actions.push('<button class="tool-btn" data-action="fullscreen">全屏</button>');
+    if (state.mode === "sign") actions.push('<button class="tool-btn" data-action="reset">重来</button>');
+    topActions.innerHTML = actions.join("");
+  }
+
+  function setFooter() {
+    footerLeft.textContent = meta.credit || "";
+    if (state.mode === "road") {
+      footerRight.innerHTML = "A / B / C 选择 · 空格暂停 · Esc 关闭弹窗";
+    } else if (state.mode === "sign") {
+      footerRight.textContent = "建议使用 Chrome / Edge 打开，并开启声音。";
+    } else if (state.mode === "final") {
+      footerRight.textContent = "此处留白，交由课堂讨论。";
+    } else {
+      footerRight.textContent = "点击进入，建议开启声音。";
+    }
+  }
+
+  function showCover() {
+    state.mode = "cover";
+    state.nodeId = null;
+    state.currentRoad = null;
+    state.modalOpen = false;
+    state.choicesVisible = false;
+    state.introPlaying = false;
+    stopAudio();
+    closeModal(false);
+    app.dataset.screen = "cover";
+    setBackground("assets/img/road1.jpg");
+    renderTopbar();
+    setFooter();
+    screenEl.innerHTML =
+      '<section class="cover">' +
+        '<div class="cover-copy">' +
+          '<p class="cover-kicker">历史情境互动课件</p>' +
+          '<h1>三条路，<br><em>走哪一条？</em></h1>' +
+          '<p class="cover-sub">三条道路 · 一次抉择</p>' +
+          '<div class="cover-roads">' + roads.map((road) =>
+            "<span>" + esc(road.label) + "<b>" + esc(road.title) + "</b></span>").join("") + '</div>' +
+          '<button class="enter-btn" data-action="enter">进入<span class="enter-mark">问</span></button>' +
+          '<p class="cover-note">刘伯承的历史抉择 · 人物台词为教学化重构</p>' +
+        '</div>' +
+        '<div class="cover-visual">' +
+          '<div class="cover-panel">' +
+            '<h2 class="cover-title">向时代问路</h2>' +
+            '<div class="cover-seal">路</div>' +
+            '<div class="cover-caption">一九一七 · 中国向何处去</div>' +
+          "</div>" +
+        "</div>" +
+      "</section>";
+    const enter = screenEl.querySelector('[data-action="enter"]');
+    if (enter) enter.focus({ preventScroll: true });
+  }
+
+  function startIntro() {
+    if (state.mode !== "cover" || state.introPlaying) return;
+    const clip = clipOf("intro");
+    if (state.muted || !clip || clip.silent || !clip.file) { showSign(); return; }
+    ensureAudioContext();
+    state.introPlaying = true;
+    const copy = screenEl.querySelector(".cover-copy");
+    const button = screenEl.querySelector('[data-action="enter"]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = "导入语播放中…";
+    }
+    let status = copy && copy.querySelector(".intro-status");
+    if (!status && copy) {
+      status = document.createElement("div");
+      status.className = "intro-status";
+      copy.appendChild(status);
+    }
+    if (status) {
+      status.innerHTML = '<span>导入语</span><button class="text-btn" data-action="skip-intro">跳过导入</button>';
+    }
+    if (footerRight) footerRight.textContent = "导入语播放中 · 可跳过";
+    playById("intro", () => { state.introPlaying = false; showSign(); });
+  }
+
+  function signPlaque(road) {
+    const done = state.completed.has(road.id);
+    return '<button class="road-plaque' + (done ? " is-done" : "") + '" data-road="' + esc(road.id) + '"' +
+      ' aria-label="' + esc((done ? "重走" : "走进") + road.title) + '">' +
+      '<span class="plaque-num">' + esc(road.label) + '</span>' +
+      '<span class="plaque-title">' + esc(road.title) + '</span>' +
+      '<span class="plaque-hook">' + esc(road.hook) + '</span>' +
+      '<span class="plaque-enter">' + (done ? "重走这条路" : "走这条路") + " →</span>" +
+      (done ? '<span class="stamp stamp-plaque">' + esc(meta.stamp || "此路不通") + "</span>" : "") +
+      "</button>";
+  }
+
+  function showSign() {
+    state.mode = "sign";
+    state.nodeId = null;
+    state.currentRoad = null;
+    state.modalOpen = false;
+    state.choicesVisible = false;
+    state.introPlaying = false;
+    stopAudio();
+    closeModal(false);
+    app.dataset.screen = "sign";
+    setBackground("assets/img/road1.jpg");
+    renderTopbar();
+    setFooter();
+    const allDone = roads.every((road) => state.completed.has(road.id));
+    screenEl.innerHTML =
+      '<section class="sign' + (allDone ? " is-complete" : "") + '">' +
+        '<div class="sign-head">' +
+          "<div>" +
+            '<p class="eyebrow">三岔路口</p>' +
+            "<h2>" + (allDone ? "三条路，皆此路不通" : "三条道路，都通向一个追问") + "</h2>" +
+            '<p class="sign-hint">' + esc(allDone ? "路，在何方？" : meta.signHint) + "</p>" +
+          "</div>" +
+          (allDone ? '<button class="seal-btn" data-action="final">追问 →</button>' : "") +
+        "</div>" +
+        '<div class="roads">' + roads.map(signPlaque).join("") + "</div>" +
+        '<div class="sign-note"><span>' +
+          (allDone ? '<span class="stamp-word">此路不通</span> · 三块路牌都已盖上印' : "建议按兴趣任选一条，走到底再换下一条。") +
+        '</span><span>点击路牌进入 · 可反复重走</span></div>' +
+      "</section>";
+  }
+
+  function renderChoices(node) {
+    const area = document.querySelector(".choice-area");
+    if (!area || !node.choices) return;
+    if (node.type === "question") {
+      area.innerHTML = '<div class="choice-stack">' + node.choices.map((choice, index) =>
+        '<button class="choice-btn" data-choice="' + index + '" data-key="' + esc(choice.key) + '" aria-label="' +
+          esc(choice.key + "。" + choice.label) + '">' +
+          '<span class="choice-key">' + esc(choice.key) + "</span>" +
+          '<span class="choice-text">' + esc(choice.label) + "</span>" +
+        "</button>").join("") + "</div>";
+    } else {
+      area.innerHTML = '<div class="choice-row">' + node.choices.map((choice, index) =>
+        '<button class="seal-choice" data-choice="' + index + '" data-key="' + esc(choice.key) + '" aria-label="' +
+          esc(choice.key + "。" + choice.label) + '">' +
+          '<span class="key">' + esc(choice.key) + "</span>" +
+          "<span>" + esc(choice.label) + "</span>" +
+        "</button>").join("") + "</div>";
+    }
+    state.choicesVisible = true;
+  }
+
+  function renderPending(node) {
+    const area = document.querySelector(".choice-area");
+    if (!area) return;
+    const isQuestion = node.type === "question";
+    area.innerHTML = '<div class="choice-pending"><span>' +
+      (isQuestion ? "听他把话说完，再作判断。" : "听他把话说完。") +
+      '</span><button class="text-btn" data-action="show-choices">显示选项 →</button></div>';
+  }
+
+  function renderFeedbackAction(node) {
+    const area = document.querySelector(".choice-area");
+    if (!area) return;
+    area.innerHTML = '<div class="feedback-actions"><p>不要紧。看清这一层，再回到题目。</p>' +
+      '<button class="retry-btn" data-action="retry">再想想</button></div>';
+  }
+
+  function goto(nodeId, options) {
+    const opts = options || {};
+    const node = nodes[nodeId];
+    if (!node) return;
+    if (node.type === "summary") { openSummary(nodeId); return; }
+    if (node.type === "final") { showFinal(); return; }
+    stopAudio();
+    state.mode = "road";
+    state.nodeId = nodeId;
+    state.beatIndex = 0;
+    state.choicesVisible = false;
+    state.modalOpen = false;
+    state.currentRoad = node.road || state.currentRoad;
+    app.dataset.screen = "road";
+    setBackground(node.bg || (roadMap.get(state.currentRoad) || {}).bg);
+    renderTopbar();
+    setFooter();
+    const road = roadMap.get(state.currentRoad);
+    const firstClip = clipOf((node.beats || [])[0]);
+    const hasAudio = nodeHasAudio(node);
+    const tools = hasAudio
+      ? '<div class="dialogue-tools">' +
+          '<div class="audio-bar" data-action="seek" title="点击进度条调整播放位置"><div class="fill"></div></div>' +
+          '<span class="beat-count">1 / ' + ((node.beats || []).length || 1) + "</span>" +
+          '<button class="mini-btn" data-action="toggle-play">暂停</button>' +
+          '<button class="mini-btn" data-action="replay-line">重听本句</button>' +
+        "</div>"
+      : '<div class="dialogue-tools"><span class="text-only-label">文字段落 · 阅读后选择</span></div>';
+    screenEl.innerHTML =
+      '<section class="road-scene">' +
+        '<div class="dialogue-wrap">' +
+          '<article class="dialogue-card">' +
+            '<span class="quote-mark" aria-hidden="true">“</span>' +
+            '<div class="speaker"><span class="speaker-seal">' + esc(roleSeal(firstClip && firstClip.role)) + "</span>" +
+              '<span class="speaker-name"><b>' + esc(roleLabel(firstClip && firstClip.role)) + "</b>" +
+              esc(road ? road.label + " · " + road.title : "") + "</span></div>" +
+            '<div class="beats">' + renderBeats(node) + "</div>" +
+            tools +
+          "</article>" +
+        "</div>" +
+        '<div class="choice-area"></div>' +
+      "</section>";
+    if (opts.replay === false) {
+      markAllBeatsPast();
+      finishBeats();
+    } else {
+      renderPending(node);
+      playBeat(0);
+    }
+  }
+
+  function playBeat(index) {
+    const node = nodes[state.nodeId];
+    if (!node) return;
+    const beats = node.beats || [];
+    if (index >= beats.length) { finishBeats(); return; }
+    state.beatIndex = index;
+    state.choicesVisible = false;
+    updateBeatView(index);
+    const clip = clipOf(beats[index]);
+    if (state.muted || !clip || clip.silent) { finishBeats(); return; }
+    const token = ++state.token;
+    state.playing = true;
+    state.audioBroken = false;
+    audio.src = clipSrc(clip);
+    audio.currentTime = 0;
+    audio.onended = () => {
+      if (token !== state.token) return;
+      state.playing = false;
+      playBeat(index + 1);
+    };
+    audio.onerror = () => {
+      if (token !== state.token) return;
+      handleAudioFailure();
+    };
+    audio.play().then(() => {
+      updateAudioBar();
+    }).catch(() => {
+      if (token !== state.token) return;
+      handleAudioFailure();
+    });
+  }
+
+  function finishBeats() {
+    if (state.choicesVisible) return;
+    const node = nodes[state.nodeId];
+    if (!node) return;
+    state.choicesVisible = true;
+    state.playing = false;
+    markAllBeatsPast();
+    if (node.type === "feedback") {
+      renderFeedbackAction(node);
+      return;
+    }
+    if (node.autoNext) {
+      const area = document.querySelector(".choice-area");
+      if (area) area.innerHTML = '<div class="choice-pending"><span class="collapse-note">三种走法，走到同一个尽头……</span></div>';
+      summaryTimer = setTimeout(() => { openSummary(node.autoNext); }, 650);
+      return;
+    }
+    if (node.type === "final") return;
+    renderChoices(node);
+  }
+
+  function skipToChoices() {
+    if (state.mode !== "road") return;
+    state.token += 1;
+    try { audio.pause(); } catch (error) { /* ignore */ }
+    state.playing = false;
+    finishBeats();
+  }
+
+  function replayLine() {
+    ensureAudioContext();
+    const node = nodes[state.nodeId];
+    if (!node || !node.beats) return;
+    if (state.muted) {
+      state.muted = false;
+      saveStore();
+      renderTopbar();
+    }
+    const index = Math.min(state.beatIndex, node.beats.length - 1);
+    const clip = clipOf(node.beats[index]);
+    if (!clip || clip.silent) {
+      showNotice("本段为文字段落，没有配音。");
+      return;
+    }
+    const keepChoices = state.choicesVisible;
+    updateBeatView(index);
+    state.token += 1;
+    state.playing = true;
+    state.audioBroken = false;
+    audio.src = clipSrc(clip);
+    audio.currentTime = 0;
+    audio.onended = () => {
+      state.playing = false;
+      if (!keepChoices) playBeat(index + 1);
+    };
+    audio.onerror = handleAudioFailure;
+    audio.play().catch(handleAudioFailure);
+  }
+
+  function togglePlay() {
+    if (state.mode !== "road") return;
+    if (!nodeHasAudio(nodes[state.nodeId])) {
+      showNotice("本段为文字段落，没有配音。");
+      return;
+    }
+    if (state.choicesVisible) { replayLine(); return; }
+    if (!audio.src) {
+      replayLine();
+      return;
+    }
+    if (audio.paused) {
+      ensureAudioContext();
+      audio.play().then(() => { state.playing = true; }).catch(handleAudioFailure);
+    } else {
+      audio.pause();
+      state.playing = false;
+    }
+    updatePlayButton();
+  }
+
+  function updatePlayButton() {
+    const btn = document.querySelector('[data-action="toggle-play"]');
+    if (!btn) return;
+    btn.textContent = audio.paused ? "继续" : "暂停";
+  }
+
+  function toggleMute() {
+    state.muted = !state.muted;
+    saveStore();
+    if (state.muted) {
+      state.token += 1;
+      state.playing = false;
+      try { audio.pause(); } catch (error) { /* ignore */ }
+      if (state.mode === "road" && !state.choicesVisible && !state.modalOpen) {
+        markAllBeatsPast();
+        finishBeats();
+      }
+    }
+    renderTopbar();
+    document.querySelectorAll('[data-action="mute"]').forEach((btn) => {
+      btn.textContent = state.muted ? "声音：关" : "声音：开";
+    });
+    if (!state.muted && state.mode === "road" && !state.modalOpen) replayLine();
+    if (!state.muted && state.mode === "final") playById("final_question");
+  }
+
+  function startRoad(roadId) {
+    const road = roadMap.get(roadId);
+    if (!road) return;
+    state.currentRoad = roadId;
+    goto(road.intro, { replay: true });
+  }
+
+  function choose(index) {
+    if (!state.choicesVisible || state.modalOpen) return;
+    const node = nodes[state.nodeId];
+    if (!node || !node.choices) return;
+    const choice = node.choices[index];
+    if (!choice) return;
+    ensureAudioContext();
+    sfx("click");
+    if (nodes[choice.to] && nodes[choice.to].type === "summary") {
+      openSummary(choice.to);
+      return;
+    }
+    if (choice.replay === false) {
+      goto(choice.to, { replay: false });
+    } else {
+      goto(choice.to, { replay: true });
+    }
+  }
+
+  function markComplete(roadId) {
+    if (!roadId || state.completed.has(roadId)) return;
+    state.completed.add(roadId);
+    saveStore();
+  }
+
+  function openSummary(nodeId) {
+    const node = nodes[nodeId];
+    if (!node) return;
+    const road = roadMap.get(node.road);
+    markComplete(node.road);
+    state.mode = "summary";
+    state.modalOpen = true;
+    state.modalKind = "summary";
+    state.summaryNodeId = nodeId;
+    state.currentRoad = node.road;
+    state.choicesVisible = true;
+    stopAudio();
+    renderTopbar();
+    setBackground(road ? road.bg : "");
+    sfx("stamp");
+    const allDone = roads.every((item) => state.completed.has(item.id));
+    modalRoot.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="summary-title">' +
+        '<div class="modal-paper">' +
+          '<span class="stamp stamp-big">' + esc(meta.stamp || "此路不通") + "</span>" +
+          '<p class="eyebrow">走完这条路</p>' +
+          '<p class="modal-road" id="summary-title">' + esc((road ? road.label + " · " + road.title : "") + " · 此路不通") + "</p>" +
+          '<p class="modal-conclusion">' + esc(node.conclusion) + "</p>" +
+          '<div class="modal-actions">' +
+            '<button class="seal-btn" data-action="summary-primary">' + (allDone ? "路在何方？" : "回到路牌") + "</button>" +
+            (allDone ? '<button class="text-btn" data-action="sign">回到路牌</button>' : "") +
+            '<button class="text-btn" data-action="replay-summary">重听结论</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    if (node.clip) {
+      summaryTimer = setTimeout(() => {
+        const clip = clipOf(node.clip);
+        if (clip && !state.muted) playById(node.clip);
+      }, 180);
+    }
+    const primary = modalRoot.querySelector('[data-action="summary-primary"]');
+    if (primary) primary.focus({ preventScroll: true });
+  }
+
+  function closeModal(stopPlaying) {
+    if (summaryTimer) { clearTimeout(summaryTimer); summaryTimer = null; }
+    if (stopPlaying !== false) stopAudio();
+    modalRoot.innerHTML = "";
+    state.modalOpen = false;
+    state.modalKind = null;
+    document.body.classList.remove("modal-open");
+  }
+
+  function summaryPrimary() {
+    const allDone = roads.every((road) => state.completed.has(road.id));
+    closeModal(true);
+    if (allDone) showFinal(); else showSign();
+  }
+
+  function showFinal() {
+    state.mode = "final";
+    state.nodeId = null;
+    state.currentRoad = null;
+    state.modalOpen = false;
+    state.choicesVisible = false;
+    stopAudio();
+    closeModal(false);
+    app.dataset.screen = "final";
+    setBackground("assets/img/road3.jpg");
+    renderTopbar();
+    setFooter();
+    screenEl.innerHTML =
+      '<section class="final-screen">' +
+        '<div class="final-seal" aria-hidden="true">？</div>' +
+        '<p class="final-lead">三条路，都走到了尽头</p>' +
+        '<h2 class="final-question">' + esc(meta.finalQuestion) + "</h2>" +
+        '<div class="final-roads">' + roads.map((road) =>
+          '<span class="final-road">' + esc(road.title) + "<small>此路不通</small></span>").join("") + "</div>" +
+        '<div class="final-actions">' +
+          '<button class="seal-btn" data-action="sign">回到路牌</button>' +
+          '<button class="text-btn" data-action="restart">重新开始</button>' +
+          '<button class="text-btn" data-action="replay-final">重听追问</button>' +
+          '<button class="text-btn" data-action="mute">' + (state.muted ? "声音：关" : "声音：开") + "</button>" +
+        "</div>" +
+      "</section>";
+    summaryTimer = setTimeout(() => {
+      if (!state.muted) playById("final_question");
+    }, 240);
+    const back = screenEl.querySelector('[data-action="sign"]');
+    if (back) back.focus({ preventScroll: true });
+  }
+
+  function showResetModal(next) {
+    state.lastFocus = document.activeElement;
+    state.modalOpen = true;
+    state.modalKind = "reset";
+    stopAudio();
+    modalRoot.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">' +
+        '<div class="modal-paper">' +
+          '<h3 class="reset-title" id="reset-title">重新开始？</h3>' +
+          '<p class="reset-copy">三条路已经盖上的“此路不通”印会清空，回到最初的路口。声音设置会保留。</p>' +
+          '<div class="modal-actions">' +
+            '<button class="seal-btn" data-action="reset-cancel">先不清空</button>' +
+            '<button class="text-btn" data-action="reset-confirm" data-next="' + esc(next) + '">重新开始</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    const cancel = modalRoot.querySelector('[data-action="reset-cancel"]');
+    if (cancel) cancel.focus({ preventScroll: true });
+  }
+
+  function resetProgress(next) {
+    state.completed.clear();
+    saveStore();
+    closeModal(true);
+    if (next === "cover") showCover(); else showSign();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {
+        showNotice("当前浏览器不允许全屏，可按 F11。");
+      });
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  function handleAction(action, target) {
+    ensureAudioContext();
+    if (action === "enter") { sfx("click"); startIntro(); return; }
+    if (action === "skip-intro") { stopAudio(); state.introPlaying = false; showSign(); return; }
+    if (action === "sign") { closeModal(true); showSign(); return; }
+    if (action === "final") { closeModal(true); showFinal(); return; }
+    if (action === "mute") { toggleMute(); return; }
+    if (action === "fullscreen") { toggleFullscreen(); return; }
+    if (action === "replay-line") { replayLine(); return; }
+    if (action === "toggle-play") { togglePlay(); updatePlayButton(); return; }
+    if (action === "show-choices") { sfx("click"); skipToChoices(); return; }
+    if (action === "retry") {
+      const node = nodes[state.nodeId];
+      sfx("click");
+      if (node && node.returnTo) goto(node.returnTo, { replay: false });
+      return;
+    }
+    if (action === "summary-primary") { sfx("click"); summaryPrimary(); return; }
+    if (action === "replay-summary") {
+      const node = nodes[state.summaryNodeId];
+      if (node && node.clip) { if (state.muted) { state.muted = false; saveStore(); renderTopbar(); } playById(node.clip); }
+      return;
+    }
+    if (action === "replay-final") { if (state.muted) { state.muted = false; saveStore(); } playById("final_question"); return; }
+    if (action === "reset") { showResetModal("sign"); return; }
+    if (action === "restart") { showResetModal("cover"); return; }
+    if (action === "reset-cancel") { closeModal(true); return; }
+    if (action === "reset-confirm") { sfx("stamp"); resetProgress(target && target.dataset.next); return; }
+    if (action === "seek") { return; }
+  }
+
+  document.addEventListener("click", (event) => {
+    const actionEl = event.target.closest("[data-action]");
+    if (actionEl) {
+      const action = actionEl.dataset.action;
+      if (action === "seek") {
+        const bar = actionEl.closest(".audio-bar");
+        if (bar && audio.duration && isFinite(audio.duration)) {
+          const rect = bar.getBoundingClientRect();
+          audio.currentTime = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * audio.duration;
+        }
+        return;
+      }
+      handleAction(action, actionEl);
+      return;
+    }
+    const roadEl = event.target.closest("[data-road]");
+    if (roadEl) {
+      ensureAudioContext();
+      sfx("click");
+      startRoad(roadEl.dataset.road);
+      return;
+    }
+    const choiceEl = event.target.closest("[data-choice]");
+    if (choiceEl) {
+      choose(Number(choiceEl.dataset.choice));
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.modalOpen) {
+      event.preventDefault();
+      closeModal(true);
+      if (state.mode === "summary" || state.mode === "sign") showSign();
+      else if (state.mode === "cover") showCover();
+      return;
+    }
+    if (state.modalOpen) {
+      if (event.key === "Tab") {
+        const focusables = [...modalRoot.querySelectorAll("button")];
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (event.target.closest("button, a, input, textarea, select")) return;
+    if (event.key === " " && state.mode === "road") {
+      event.preventDefault();
+      togglePlay();
+      updatePlayButton();
+      return;
+    }
+    if (state.mode === "cover" && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      ensureAudioContext();
+      startIntro();
+      return;
+    }
+    if (state.mode === "sign" && event.key === "Enter") {
+      const first = screenEl.querySelector("[data-road]");
+      if (first) { ensureAudioContext(); sfx("click"); first.click(); }
+      return;
+    }
+    if (state.mode === "road" && state.choicesVisible && ["a", "A", "b", "B", "c", "C"].includes(event.key)) {
+      const node = nodes[state.nodeId];
+      if (!node || !node.choices) return;
+      const key = event.key.toUpperCase();
+      const index = node.choices.findIndex((choice) => choice.key === key);
+      if (index >= 0) { event.preventDefault(); choose(index); }
+    }
+  });
+
+  audio.addEventListener("timeupdate", updateAudioBar);
+  audio.addEventListener("loadedmetadata", updateAudioBar);
+  audio.addEventListener("play", () => { state.playing = true; updatePlayButton(); });
+  audio.addEventListener("pause", () => { state.playing = false; updatePlayButton(); });
+  document.addEventListener("fullscreenchange", () => {
+    const btn = document.querySelector('[data-action="fullscreen"]');
+    if (btn) btn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+  });
+
+  loadStore();
+  document.title = meta.title || "向时代问路";
+  if (DEBUG_PARAMS.get("mute") === "1") state.muted = true;
+  const debugHash = decodeURIComponent((location.hash || "").slice(1));
+  if (debugHash === "sign") showSign();
+  else if (debugHash === "final") showFinal();
+  else if (debugHash && nodes[debugHash] && nodes[debugHash].type === "summary") openSummary(debugHash);
+  else if (debugHash && nodeForDebug(debugHash)) goto(debugHash, { replay: false });
+  else if (debugHash && roadMap.has(debugHash)) startRoad(debugHash);
+  else showCover();
+
+  function nodeForDebug(id) {
+    return Boolean(nodes[id] && nodes[id].type !== "summary" && nodes[id].type !== "final");
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Holy Young — 初中信息科技教师个人主页，专注人工智能通识、图形化编程与 Python 教学实践，分享教学平台与创意微工具作品。">
+  <title>Holy Young · 初中信息科技教师个人主页</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M18 20v24M18 32h12M30 20v24M38 20l8 12v12M54 20l-8 12' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="data/site-config.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Holy Young 首页">
+        <span class="brand-mark" aria-hidden="true">HY</span>
+        <span class="brand-text">
+          <strong id="brand-name">Holy Young</strong>
+          <small id="brand-role">信息科技教师</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false" aria-controls="primary-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="主导航">
+        <a href="#projects">教学作品</a>
+        <a href="#lab">微工具墙</a>
+        <a href="#contact">关于与联系</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 首屏名片 -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>初中信息科技 · 教学与数字创作</span>
+          </div>
+          <h1 class="hero-title" id="hero-tagline">用技术点亮课堂，<br>让每个创意都有回响</h1>
+          <p class="hero-desc" id="hero-bio">
+            你好，我是 <strong>Holy Young</strong>，一名初中信息科技教师。关注人工智能通识、图形化编程与 Python 教学实践，持续用贴近课堂的网页应用与互动微工具支持教与学。
+          </p>
+
+          <div class="focus-chips" aria-label="教学关注方向">
+            <span class="chip chip-blue">人工智能通识</span>
+            <span class="chip chip-teal">图形化编程</span>
+            <span class="chip chip-amber">Python 程序设计</span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">
+              <span>浏览教学作品</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="#lab">进入微工具墙</a>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="教学方向概览">
+          <div class="panel-header">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="panel-code">teaching.profile</span>
+          </div>
+          <div class="panel-body" id="focus-panel-list">
+            <!-- 由 main.js 从 site-config.js 渲染 -->
+          </div>
+          <div class="panel-footer">
+            <div class="stat-pill">
+              <strong id="stat-projects">3</strong>
+              <span>在线教学平台</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-pill">
+              <strong id="stat-lab">3</strong>
+              <span>实验室微工具</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 核心教学与课程作品 -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">CORE TEACHING WORKS</span>
+            <h2 class="section-title">核心教学与课程作品</h2>
+          </div>
+          <p class="section-subtitle">
+            围绕机房日常管理、图形化编程课例与 Python 入门学习搭建的在线站点，直接服务于真实课堂教学。
+          </p>
+        </div>
+
+        <div class="projects-grid" id="featured-grid">
+          <!-- 由 main.js 渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 创意实验室 · 微工具墙 -->
+    <section class="section section-lab" id="lab">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">CREATIVE LAB · MICRO-TOOLS</span>
+            <h2 class="section-title">创意实验室 · 微工具墙</h2>
+          </div>
+          <p class="section-subtitle">
+            平时结合跨学科灵感与技术兴趣打磨的轻量交互网页。所有微工具均同站托管，点击即可直接打开体验。
+          </p>
+        </div>
+
+        <div class="lab-grid" id="lab-grid">
+          <!-- 由 main.js 渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于与联系 -->
+    <section class="section section-contact" id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-about">
+            <span class="section-kicker">ABOUT &amp; CONTACT</span>
+            <h2 class="section-title">关于 Holy Young</h2>
+            <p class="about-text" id="about-text">
+              在初中信息科技课堂里，技术不仅是知识点，更是学生表达想法、解决真实问题的工具。希望这些课程站点与创意小网页，能为课堂带来一点便利与启发。
+            </p>
+            <div class="about-tags">
+              <span># 初中信息科技</span>
+              <span># 人工智能通识</span>
+              <span># 图形化编程</span>
+              <span># Python 教学</span>
+              <span># 跨学科数字工具</span>
+            </div>
+          </div>
+
+          <div class="contact-box">
+            <div class="contact-label">工作邮箱 · 教学交流与合作</div>
+            <div class="email-display">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <a id="email-link" href="mailto:3104195269@qq.com">3104195269@qq.com</a>
+            </div>
+            <p class="contact-hint">欢迎信息科技同行、教育技术同好或老师们来信交流课例设计与网页工具。</p>
+            <div class="contact-actions">
+              <a class="btn btn-primary" id="mailto-btn" href="mailto:3104195269@qq.com">发送邮件</a>
+              <button class="btn btn-secondary" id="copy-email-btn" type="button">
+                <span id="copy-email-text">复制邮箱</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="current-year">2026</span> Holy Young · 初中信息科技教师个人主页</p>
+      <a class="back-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
