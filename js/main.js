@@ -12,175 +12,153 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  function getCoverSvg(type) {
-    if (type === "score") {
-      return `
-        <svg viewBox="0 0 280 86" fill="none" aria-hidden="true">
-          <rect x="0" y="14" width="124" height="66" rx="10" fill="#ffffff" stroke="#bfdbfe"/>
-          <rect x="12" y="26" width="52" height="8" rx="4" fill="#93c5fd"/>
-          <rect x="12" y="42" width="96" height="6" rx="3" fill="#e2e8f0"/>
-          <rect x="12" y="54" width="76" height="6" rx="3" fill="#e2e8f0"/>
-          <rect x="138" y="8" width="142" height="72" rx="10" fill="#ffffff" stroke="#bfdbfe"/>
-          <rect x="152" y="50" width="16" height="18" rx="4" fill="#93c5fd"/>
-          <rect x="176" y="38" width="16" height="30" rx="4" fill="#3b82f6"/>
-          <rect x="200" y="24" width="16" height="44" rx="4" fill="#1d4ed8"/>
-          <rect x="224" y="32" width="16" height="36" rx="4" fill="#60a5fa"/>
-          <circle cx="256" cy="24" r="10" fill="#dcfce7"/>
-          <path d="m251.5 24 3 3 6-6" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      `;
+  const byId = (id) => document.getElementById(id);
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  /* ---------- 首屏 ---------- */
+  function renderHero() {
+    const profile = config.profile || {};
+    const title = byId("hero-tagline");
+    if (title && profile.tagline) {
+      const parts = String(profile.tagline).split(/[，,]/);
+      const head = (parts.shift() || "").trim();
+      const tail = parts.join("，").trim();
+      title.textContent = "";
+      const line1 = document.createElement("span");
+      line1.className = "line";
+      line1.textContent = head;
+      title.appendChild(line1);
+      if (tail) {
+        const line2 = document.createElement("span");
+        line2.className = "line line-dim";
+        line2.textContent = tail;
+        title.appendChild(line2);
+      }
     }
-    if (type === "blocks") {
-      return `
-        <svg viewBox="0 0 280 86" fill="none" aria-hidden="true">
-          <rect x="4" y="14" width="118" height="24" rx="7" fill="#0d9488"/>
-          <circle cx="18" cy="26" r="4" fill="#ccfbf1"/>
-          <rect x="28" y="23" width="64" height="6" rx="3" fill="#ffffff" fill-opacity="0.9"/>
-          <rect x="20" y="42" width="136" height="24" rx="7" fill="#0284c7"/>
-          <circle cx="34" cy="54" r="4" fill="#e0f2fe"/>
-          <rect x="44" y="51" width="84" height="6" rx="3" fill="#ffffff" fill-opacity="0.9"/>
-          <rect x="172" y="18" width="104" height="58" rx="10" fill="#ffffff" stroke="#99f6e4"/>
-          <circle cx="224" cy="43" r="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-          <path d="M220 38v10l9-5-9-5Z" fill="#0d9488"/>
-        </svg>
-      `;
-    }
-    if (type === "python") {
-      return `
-        <svg viewBox="0 0 280 86" fill="none" aria-hidden="true">
-          <rect x="0" y="8" width="280" height="72" rx="10" fill="#0f172a"/>
-          <circle cx="16" cy="21" r="3.5" fill="#fb7185"/>
-          <circle cx="28" cy="21" r="3.5" fill="#fbbf24"/>
-          <circle cx="40" cy="21" r="3.5" fill="#34d399"/>
-          <rect x="16" y="34" width="54" height="6" rx="3" fill="#38bdf8"/>
-          <rect x="76" y="34" width="82" height="6" rx="3" fill="#fbbf24"/>
-          <rect x="28" y="47" width="42" height="6" rx="3" fill="#a78bfa"/>
-          <rect x="76" y="47" width="112" height="6" rx="3" fill="#cbd5e1"/>
-          <rect x="28" y="60" width="96" height="6" rx="3" fill="#34d399"/>
-          <rect x="218" y="24" width="46" height="40" rx="8" fill="#1e293b" stroke="#334155"/>
-          <text x="241" y="49" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="16" font-weight="700">.py</text>
-        </svg>
-      `;
-    }
-    return `
-      <svg viewBox="0 0 280 86" fill="none" aria-hidden="true">
-        <rect x="0" y="10" width="280" height="68" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-        <rect x="16" y="26" width="120" height="10" rx="5" fill="#cbd5e1"/>
-        <rect x="16" y="46" width="180" height="8" rx="4" fill="#e2e8f0"/>
-      </svg>
-    `;
+
+    const bio = byId("hero-bio");
+    if (bio && profile.bio) bio.textContent = profile.bio;
   }
 
-  function renderProfile() {
-    const { profile } = config;
-    if (!profile) return;
-
-    const brandName = document.getElementById("brand-name");
-    const brandRole = document.getElementById("brand-role");
-    const focusPanel = document.getElementById("focus-panel-list");
-    const emailLink = document.getElementById("email-link");
-    const mailtoBtn = document.getElementById("mailto-btn");
-
-    if (brandName) brandName.textContent = profile.name;
-    if (brandRole) brandRole.textContent = profile.role;
-    if (emailLink) {
-      emailLink.textContent = profile.email;
-      emailLink.href = `mailto:${profile.email}`;
-    }
-    if (mailtoBtn) {
-      mailtoBtn.href = `mailto:${profile.email}`;
-    }
-
-    if (focusPanel && Array.isArray(profile.focusAreas)) {
-      const icons = ["AI", "{ }", "PY"];
-      focusPanel.innerHTML = profile.focusAreas
-        .map(
-          (item, index) => `
-          <div class="focus-item">
-            <div class="focus-icon" aria-hidden="true">${esc(icons[index] || "0" + (index + 1))}</div>
-            <div>
-              <h3>${esc(item.title)}</h3>
-              <p>${esc(item.desc)}</p>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-    }
+  /* ---------- 教学方向（首屏侧栏索引） ---------- */
+  function renderFocusAreas() {
+    const list = byId("focus-panel-list");
+    const areas = (config.profile && config.profile.focusAreas) || [];
+    if (!list) return;
+    list.innerHTML = areas
+      .map((item, index) =>
+        '<li>' +
+          '<span class="side-idx">' + pad2(index + 1) + '</span>' +
+          '<span class="side-name">' + esc(item.title) + '</span>' +
+          '<span class="side-note">' + esc(item.desc) + '</span>' +
+        '</li>'
+      )
+      .join("");
   }
 
-  function renderProjects() {
-    const grid = document.getElementById("featured-grid");
-    const statEl = document.getElementById("stat-projects");
+  /* ---------- 数字统计（由配置推导，不写死） ---------- */
+  function renderStats() {
     const projects = config.featuredProjects || [];
+    const lab = config.labWorks || [];
+    const areas = (config.profile && config.profile.focusAreas) || [];
+    const set = (id, value) => {
+      const el = byId(id);
+      if (!el) return;
+      el.setAttribute("data-count", String(value));
+      el.textContent = String(value);
+    };
+    set("stat-projects", projects.length);
+    set("stat-lab", lab.length);
+    set("stat-works", projects.length);
+    set("stat-tools", lab.length);
+    set("stat-areas", areas.length);
+  }
 
-    if (statEl) statEl.textContent = String(projects.length);
+  /* ---------- 核心教学作品 ---------- */
+  function renderProjects() {
+    const grid = byId("featured-grid");
+    const projects = config.featuredProjects || [];
     if (!grid) return;
 
     grid.innerHTML = projects
-      .map(
-        (item) => `
-        <article class="project-card reveal">
-          <div class="project-cover project-cover--${esc(item.coverType || "score")}">
-            <div class="cover-top">
-              <span class="status-badge">${esc(item.status || "在线")}</span>
-              <span class="cover-cat">${esc(item.category || "")}</span>
-            </div>
-            <div class="cover-visual">
-              ${getCoverSvg(item.coverType)}
-            </div>
-          </div>
-          <div class="project-body">
-            <h3 class="project-title">${esc(item.title)}</h3>
-            <p class="project-desc">${esc(item.description)}</p>
-            <div class="tag-row">
-              ${(item.tags || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}
-            </div>
-            <a class="card-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-              <span>访问在线站点</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </article>
-      `
-      )
+      .map((item, index) => {
+        const shot = item.cover
+          ? '<div class="wrow-shot" data-spotlight data-tilt="4">' +
+              '<img src="' + esc(item.cover) + '" alt="' + esc(item.title) + ' 界面截图" loading="lazy" decoding="async">' +
+            '</div>'
+          : '<div class="wrow-shot wrow-shot--pending"><span class="pending-txt">界面截图待补</span></div>';
+
+        return '<article class="wrow" data-reveal="up" data-reveal-delay="' + (index * 0.06) + '">' +
+            '<div class="wrow-num" data-scramble>' + pad2(index + 1) + '</div>' +
+            '<div class="wrow-main">' +
+              '<div class="wrow-head">' +
+                '<h3>' + esc(item.title) + '</h3>' +
+                '<span class="wrow-status"><i></i>' + esc(item.status || "在线运行") + '</span>' +
+              '</div>' +
+              '<p class="wrow-cat">' + esc(item.category || "") + '</p>' +
+              '<p class="wrow-desc">' + esc(item.description) + '</p>' +
+              '<div class="wrow-tags">' +
+                (item.tags || []).map((tag) => '<span>' + esc(tag) + '</span>').join("") +
+              '</div>' +
+              '<a class="wrow-link" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" data-cursor-label="打开">访问在线站点 <b>↗</b></a>' +
+            '</div>' +
+            shot +
+          '</article>';
+      })
       .join("");
   }
 
+  /* ---------- 实验室微工具（横向长廊卡片） ---------- */
   function renderLabWorks() {
-    const grid = document.getElementById("lab-grid");
-    const statEl = document.getElementById("stat-lab");
+    const grid = byId("lab-grid");
     const works = config.labWorks || [];
-
-    if (statEl) statEl.textContent = String(works.length);
     if (!grid) return;
 
     grid.innerHTML = works
-      .map(
-        (item, idx) => `
-        <a class="lab-card reveal" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="lab-card-top">
-            <span class="lab-badge lab-badge--${esc(item.accent || "blue")}">${esc(item.badge || "微工具")}</span>
-            <span class="lab-index">#${String(idx + 1).padStart(2, "0")}</span>
-          </div>
-          <h3 class="lab-title">${esc(item.title)}</h3>
-          <p class="lab-desc">${esc(item.description)}</p>
-          <div class="tag-row">
-            ${(item.tags || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}
-          </div>
-          <div class="lab-footer">
-            <span>打开体验</span>
-            <span class="lab-path">${esc(item.url.replace(/\/index\.html$/, "/"))} ↗</span>
-          </div>
-        </a>
-      `
-      )
+      .map((item, index) => {
+        const shot = item.cover
+          ? '<div class="lcard-shot">' +
+              '<img src="' + esc(item.cover) + '" alt="' + esc(item.title) + ' 界面截图" loading="lazy" decoding="async">' +
+            '</div>'
+          : '<div class="lcard-shot lcard-shot--pending"><span class="pending-txt">界面截图待补</span></div>';
+
+        return '<a class="lcard" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" data-cursor-label="体验">' +
+            shot +
+            '<div class="lcard-body">' +
+              '<span class="lcard-idx">' + pad2(index + 1) + '</span>' +
+              '<h3>' + esc(item.title) + '</h3>' +
+              '<span class="lcard-badge">' + esc(item.badge || "微工具") + '</span>' +
+              '<p>' + esc(item.description) + '</p>' +
+              '<div class="lcard-tags">' +
+                (item.tags || []).map((tag) => '<span>' + esc(tag) + '</span>').join("") +
+              '</div>' +
+            '</div>' +
+          '</a>';
+      })
       .join("");
   }
 
+  /* ---------- 品牌与邮箱 ---------- */
+  function renderProfile() {
+    const profile = config.profile || {};
+    const brandName = byId("brand-name");
+    const brandRole = byId("brand-role");
+    const emailLink = byId("email-link");
+    const mailtoBtn = byId("mailto-btn");
+
+    if (brandName && profile.name) brandName.textContent = profile.name;
+    if (brandRole && profile.role) brandRole.textContent = profile.role;
+    if (emailLink && profile.email) {
+      emailLink.textContent = profile.email;
+      emailLink.href = "mailto:" + profile.email;
+    }
+    if (mailtoBtn && profile.email) mailtoBtn.href = "mailto:" + profile.email;
+  }
+
+  /* ---------- 移动端导航 ---------- */
   function setupNavigation() {
-    const toggle = document.getElementById("nav-toggle");
-    const nav = document.getElementById("primary-nav");
+    const toggle = byId("nav-toggle");
+    const nav = byId("primary-nav");
     if (!toggle || !nav) return;
 
     const closeNav = () => {
@@ -193,20 +171,21 @@
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
 
-    nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeNav);
-    });
+    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeNav));
 
     document.addEventListener("click", (e) => {
-      if (!nav.contains(e.target) && !toggle.contains(e.target)) {
-        closeNav();
-      }
+      if (!nav.contains(e.target) && !toggle.contains(e.target)) closeNav();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 680) closeNav();
     });
   }
 
+  /* ---------- 复制邮箱 ---------- */
   function setupCopyEmail() {
-    const btn = document.getElementById("copy-email-btn");
-    const label = document.getElementById("copy-email-text");
+    const btn = byId("copy-email-btn");
+    const label = byId("copy-email-text");
     const email = config.profile && config.profile.email;
     if (!btn || !label || !email) return;
 
@@ -214,9 +193,7 @@
     const showCopied = () => {
       label.textContent = "已复制邮箱";
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        label.textContent = "复制邮箱";
-      }, 2200);
+      timer = setTimeout(() => { label.textContent = "复制邮箱"; }, 2200);
     };
 
     btn.addEventListener("click", async () => {
@@ -226,7 +203,7 @@
           showCopied();
           return;
         } catch (err) {
-          /* fallback below */
+          /* 落到兜底实现 */
         }
       }
 
@@ -248,42 +225,30 @@
     });
   }
 
-  function setupReveal() {
-    const nodes = document.querySelectorAll(".reveal");
-    if (!nodes.length) return;
-
-    if (!("IntersectionObserver" in window)) {
-      nodes.forEach((n) => n.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    nodes.forEach((node) => observer.observe(node));
-  }
-
+  /* ---------- 页脚年份与顶栏时钟 ---------- */
   function setFooterYear() {
-    const yearEl = document.getElementById("current-year");
-    if (yearEl) {
-      yearEl.textContent = String(new Date().getFullYear());
-    }
+    const yearEl = byId("current-year");
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   }
 
+  function setupClock() {
+    const clock = byId("clock");
+    if (!clock) return;
+    const tick = () => {
+      clock.textContent = new Date().toTimeString().slice(0, 8);
+    };
+    tick();
+    window.setInterval(tick, 1000);
+  }
+
+  renderHero();
   renderProfile();
+  renderFocusAreas();
+  renderStats();
   renderProjects();
   renderLabWorks();
   setupNavigation();
   setupCopyEmail();
-  setupReveal();
   setFooterYear();
+  setupClock();
 })();
