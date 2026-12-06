@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Holy Young — 初中信息科技教师个人主页，专注人工智能通识、图形化编程与 Python 教学实践，分享在线教学平台与创意微工具作品。">
-  <meta name="theme-color" content="#101114">
+  <meta name="theme-color" content="#ffffff">
   <title>Holy Young · 初中信息科技教师个人主页</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101114'/%3E%3Cpath d='M18 20v24M18 32h12M30 20v24M38 20l8 12v12M54 20l-8 12' stroke='%23e0b45c' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Cpath d='M18 20v24M18 32h12M30 20v24M38 20l8 12v12M54 20l-8 12' stroke='%23111111' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/SmileySans-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/NotoSerifSC-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script defer src="data/site-config.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="js/hero-video.js"></script>
   <script defer src="js/vendor/gsap.min.js"></script>
   <script defer src="js/vendor/ScrollTrigger.min.js"></script>
   <script defer src="js/vendor/lenis.min.js"></script>
@@ -22,11 +23,9 @@
 
   <header class="topbar" id="site-header">
     <a class="brand" href="#top" aria-label="Holy Young 首页">
-      <span class="brand-mark" aria-hidden="true">HY</span>
-      <span class="brand-text">
-        <strong id="brand-name">Holy Young</strong>
-        <small id="brand-role">信息科技教师</small>
-      </span>
+      <span class="brand-text" id="brand-name">Holy Young</span>
+      <span class="brand-reg" aria-hidden="true">&reg;</span>
+      <span class="brand-mark" aria-hidden="true">&#10035;&#65038;</span>
     </a>
 
     <button class="nav-toggle" id="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false" aria-controls="primary-nav">
@@ -37,59 +36,67 @@
 
     <nav class="primary-nav" id="primary-nav" aria-label="主导航">
       <a href="#projects" data-spy>作品</a>
+      <span class="nav-sep" aria-hidden="true">,</span>
       <a href="#lab" data-spy>实验室</a>
+      <span class="nav-sep" aria-hidden="true">,</span>
       <a href="#contact" data-spy>关于</a>
     </nav>
 
-    <span class="topbar-time" id="clock" aria-hidden="true">--:--:--</span>
+    <a class="topbar-cta" href="#contact" id="topbar-cta">联系我</a>
   </header>
+
+  <div class="nav-overlay" id="nav-overlay" aria-hidden="true">
+    <nav class="overlay-nav" aria-label="移动端导航">
+      <a href="#projects">作品</a>
+      <a href="#lab">实验室</a>
+      <a href="#contact">关于</a>
+      <a href="#contact">联系我</a>
+    </nav>
+  </div>
+
   <div class="progress" data-progress aria-hidden="true"></div>
 
   <main id="main-content">
-    <!-- 首屏 -->
+    <!-- 首屏 · 跟随鼠标的人 -->
     <section class="hero" id="top" data-hero>
-      <div class="hero-grid">
-        <div class="hero-left">
-          <p class="kicker" data-hero-item><span class="kicker-dot"></span>初中信息科技 · 教学与数字创作</p>
-          <h1 class="hero-title" id="hero-tagline" data-hero-item>
-            <span class="line">用技术点亮课堂</span>
-            <span class="line line-dim">让每个创意都有回响</span>
-          </h1>
-          <p class="hero-sub" id="hero-bio" data-hero-item>专注人工智能通识、图形化编程与 Python 教学实践，用贴近课堂的网页应用与互动微工具，把抽象知识变成可感、可玩的东西。</p>
-          <div class="hero-cta" data-hero-item>
-            <a class="btn btn-brass" href="#projects" data-magnetic data-magnetic-strength="0.34">
-              <span data-magnetic-inner>浏览教学作品</span>
-            </a>
-            <a class="btn btn-ghost" href="#lab" data-magnetic data-magnetic-strength="0.28">
-              <span data-magnetic-inner>进入微工具墙</span>
-            </a>
-          </div>
-        </div>
+      <video class="hero-video" id="hero-video" data-hero-video poster="assets/video/hero-poster.jpg" preload="auto" muted playsinline disablepictureinpicture aria-hidden="true"></video>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-        <aside class="hero-side" data-hero-item>
-          <div class="side-card" data-spotlight>
-            <div class="side-head">
-              <span class="side-num">INDEX</span>
-              <span class="side-dot"></span>
-            </div>
-            <ul class="side-list" id="focus-panel-list">
-              <!-- 由 main.js 从 site-config.js 渲染 -->
-            </ul>
-            <div class="side-foot">
-              <div class="stat">
-                <strong id="stat-projects" data-count="3">3</strong>
-                <span>在线教学平台</span>
-              </div>
-              <div class="stat">
-                <strong id="stat-lab" data-count="3">3</strong>
-                <span>实验室微工具</span>
-              </div>
-            </div>
-          </div>
-        </aside>
+      <div class="hero-inner">
+        <p class="hero-ghost" data-hero-item>你好，我是 Holy Young —— 初中信息科技教师</p>
+
+        <h1 class="hero-title" id="hero-tagline" data-hero-item>
+          <span class="line">用技术点亮课堂</span>
+          <span class="line line-dim">让每个创意都有回响</span>
+        </h1>
+
+        <p class="hero-type" data-hero-item>
+          <span id="typewriter-text" aria-hidden="true"></span><span class="hero-caret" id="hero-caret" aria-hidden="true"></span>
+          <span class="sr-only" id="hero-type-full"></span>
+        </p>
+
+        <div class="hero-pills" id="hero-pills" data-hero-item>
+          <!-- 由 main.js 从 site-config.js 渲染 -->
+        </div>
       </div>
-      <div class="hero-rule" aria-hidden="true"></div>
+
+      <p class="hero-hint" id="hero-hint" aria-hidden="true">
+        <span class="hero-hint-arrow">&larr;</span>
+        <span class="hero-hint-text">左右移动鼠标</span>
+        <span class="hero-hint-arrow">&rarr;</span>
+      </p>
+
       <p class="scroll-cue" aria-hidden="true"><span>向下滚动</span><i></i></p>
+    </section>
+
+    <!-- 教学关注方向 -->
+    <section class="focus" id="focus">
+      <div class="focus-inner">
+        <p class="section-label"><span class="section-num">01</span>教学关注方向</p>
+        <ul class="focus-list" id="focus-panel-list">
+          <!-- 由 main.js 从 site-config.js 渲染 -->
+        </ul>
+      </div>
     </section>
 
     <!-- 核心教学作品 -->
@@ -108,7 +115,7 @@
       <div class="gallery-viewport">
         <div class="gallery-track" data-hscroll-track>
           <div class="gallery-lead">
-            <span class="kicker kicker-brass"><span class="kicker-dot"></span>CREATIVE LAB</span>
+            <span class="kicker"><span class="kicker-dot"></span>CREATIVE LAB</span>
             <h2 class="gallery-title">微工具墙</h2>
             <p class="gallery-sub">横向浏览。三个跨学科的轻量交互网页，同站托管，点击即可打开。</p>
           </div>
@@ -121,7 +128,7 @@
                 <path d="M12 2.5v19M2.5 12h19M5.2 5.2l13.6 13.6M18.8 5.2 5.2 18.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
             </span>
-            <p>Scroll continues →</p>
+            <p>Scroll continues &rarr;</p>
           </div>
         </div>
       </div>
@@ -131,7 +138,8 @@
     <section class="about" id="contact">
       <div class="about-grid">
         <div class="about-left">
-          <h2 class="section-title" data-reveal="up">关于与联系</h2>
+          <p class="section-label"><span class="section-num">03</span>关于与联系</p>
+          <h2 class="section-title" data-reveal="up">把省下的时间还给课堂</h2>
           <div class="about-stats">
             <div class="astat" data-reveal="up" data-reveal-delay="0.05"><strong id="stat-works" data-count="3">3</strong><span>在线教学平台</span></div>
             <div class="astat" data-reveal="up" data-reveal-delay="0.12"><strong id="stat-tools" data-count="3">3</strong><span>实验室微工具</span></div>
@@ -153,7 +161,7 @@
               <a class="contact-mail" id="email-link" href="mailto:3104195269@qq.com" data-cursor-label="写信">3104195269@qq.com</a>
             </div>
             <div class="contact-actions">
-              <a class="btn btn-brass" id="mailto-btn" href="mailto:3104195269@qq.com" data-magnetic data-magnetic-strength="0.22">
+              <a class="btn btn-solid" id="mailto-btn" href="mailto:3104195269@qq.com" data-magnetic data-magnetic-strength="0.22">
                 <span data-magnetic-inner>发送邮件</span>
               </a>
               <button class="btn btn-ghost" id="copy-email-btn" type="button">

@@ -18,6 +18,8 @@
   /* ---------- 首屏 ---------- */
   function renderHero() {
     const profile = config.profile || {};
+    const hero = config.hero || {};
+
     const title = byId("hero-tagline");
     if (title && profile.tagline) {
       const parts = String(profile.tagline).split(/[，,]/);
@@ -36,11 +38,72 @@
       }
     }
 
+    const ghost = byId("hero-ghost");
+    if (ghost) ghost.textContent = hero.ghost || "";
+
     const bio = byId("hero-bio");
     if (bio && profile.bio) bio.textContent = profile.bio;
   }
 
-  /* ---------- 教学方向（首屏侧栏索引） ---------- */
+  /* ---------- 首屏打字机 ---------- */
+  function renderTypewriter() {
+    const hero = config.hero || {};
+    const text = hero.typewriter || "";
+    const target = byId("typewriter-text");
+    const full = byId("hero-type-full");
+    const holder = target ? target.closest(".hero-type") : null;
+
+    if (full) full.textContent = text;
+    if (!target || !text) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const speed = Number(hero.typewriterSpeed) || 38;
+
+    if (reduce) {
+      target.textContent = text;
+      if (holder) holder.classList.add("is-done");
+      return;
+    }
+
+    let index = 0;
+    const timer = window.setInterval(() => {
+      index += 1;
+      target.textContent = text.slice(0, index);
+      if (index >= text.length) {
+        window.clearInterval(timer);
+        if (holder) holder.classList.add("is-done");
+      }
+    }, speed);
+  }
+
+  /* ---------- 首屏胶囊按钮 ---------- */
+  function renderHeroPills() {
+    const wrap = byId("hero-pills");
+    const pills = (config.hero && config.hero.pills) || [];
+    if (!wrap) return;
+
+    wrap.innerHTML = pills
+      .map((pill) => {
+        const variant = pill.variant === "solid" ? " pill--solid" : "";
+        if (pill.action === "copy") {
+          return (
+            '<button type="button" class="pill pill-copy' + variant + '" data-copy-email>' +
+            esc(pill.label) +
+            '<span class="pill-toast" data-copy-toast>已复制邮箱</span>' +
+            "</button>"
+          );
+        }
+        const target = pill.external ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return (
+          '<a class="pill' + variant + '" href="' + esc(pill.href || "#") + '"' + target + ">" +
+          esc(pill.label) +
+          "</a>"
+        );
+      })
+      .join("");
+  }
+
+  /* ---------- 教学方向（首屏之后的方向索引） ---------- */
   function renderFocusAreas() {
     const list = byId("focus-panel-list");
     const areas = (config.profile && config.profile.focusAreas) || [];
@@ -83,7 +146,7 @@
     grid.innerHTML = projects
       .map((item, index) => {
         const shot = item.cover
-          ? '<div class="wrow-shot" data-spotlight data-tilt="4">' +
+          ? '<div class="wrow-shot" data-spotlight data-tilt="3">' +
               '<img src="' + esc(item.cover) + '" alt="' + esc(item.title) + ' 界面截图" loading="lazy" decoding="async">' +
             '</div>'
           : '<div class="wrow-shot wrow-shot--pending"><span class="pending-txt">界面截图待补</span></div>';
@@ -138,48 +201,64 @@
       .join("");
   }
 
-  /* ---------- 品牌与邮箱 ---------- */
+  /* ---------- 品牌、邮箱与关于 ---------- */
   function renderProfile() {
     const profile = config.profile || {};
     const brandName = byId("brand-name");
-    const brandRole = byId("brand-role");
     const emailLink = byId("email-link");
     const mailtoBtn = byId("mailto-btn");
+    const aboutText = byId("about-text");
 
     if (brandName && profile.name) brandName.textContent = profile.name;
-    if (brandRole && profile.role) brandRole.textContent = profile.role;
     if (emailLink && profile.email) {
       emailLink.textContent = profile.email;
       emailLink.href = "mailto:" + profile.email;
     }
     if (mailtoBtn && profile.email) mailtoBtn.href = "mailto:" + profile.email;
+    if (aboutText && profile.bio) aboutText.textContent = profile.bio;
   }
 
   /* ---------- 移动端导航 ---------- */
   function setupNavigation() {
     const toggle = byId("nav-toggle");
-    const nav = byId("primary-nav");
-    if (!toggle || !nav) return;
+    const overlay = byId("nav-overlay");
+    if (!toggle || !overlay) return;
 
-    const closeNav = () => {
-      nav.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
+    const setOpen = (open) => {
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      overlay.classList.toggle("is-open", open);
+      overlay.setAttribute("aria-hidden", open ? "false" : "true");
+      document.body.classList.toggle("nav-open", open);
     };
 
     toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
     });
 
-    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeNav));
+    overlay.querySelectorAll("a").forEach((link) =>
+      link.addEventListener("click", () => setOpen(false))
+    );
 
-    document.addEventListener("click", (e) => {
-      if (!nav.contains(e.target) && !toggle.contains(e.target)) closeNav();
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 680) closeNav();
+      if (window.innerWidth > 680) setOpen(false);
     });
+  }
+
+  /* ---------- 顶栏滚动状态 ---------- */
+  function setupHeaderScroll() {
+    const header = byId("site-header");
+    if (!header) return;
+
+    const update = () => {
+      header.classList.toggle("is-scrolled", window.pageYOffset > 24);
+    };
+
+    window.addEventListener("scroll", update, { passive: true });
+    update();
   }
 
   /* ---------- 复制邮箱 ---------- */
@@ -187,26 +266,27 @@
     const btn = byId("copy-email-btn");
     const label = byId("copy-email-text");
     const email = config.profile && config.profile.email;
-    if (!btn || !label || !email) return;
+    if (!email) return;
 
     let timer = null;
-    const showCopied = () => {
-      label.textContent = "已复制邮箱";
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => { label.textContent = "复制邮箱"; }, 2200);
-    };
 
-    btn.addEventListener("click", async () => {
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(email);
-          showCopied();
-          return;
-        } catch (err) {
-          /* 落到兜底实现 */
+    const showCopied = (source) => {
+      if (source === "button" && label) {
+        label.textContent = "已复制邮箱";
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => { label.textContent = "复制邮箱"; }, 2200);
+      }
+      if (source === "pill") {
+        const toast = document.querySelector("[data-copy-toast]");
+        if (toast) {
+          toast.classList.add("is-on");
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => toast.classList.remove("is-on"), 2200);
         }
       }
+    };
 
+    const fallbackCopy = () => {
       const helper = document.createElement("textarea");
       helper.value = email;
       helper.setAttribute("readonly", "");
@@ -214,41 +294,63 @@
       helper.style.opacity = "0";
       document.body.appendChild(helper);
       helper.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(helper);
+      return ok;
+    };
+
+    const copy = async (source) => {
+      let ok = false;
       try {
-        document.execCommand("copy");
-        showCopied();
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(email);
+          ok = true;
+        }
       } catch (err) {
-        label.textContent = email;
-      } finally {
-        document.body.removeChild(helper);
+        ok = false;
       }
-    });
+      if (!ok) ok = fallbackCopy();
+      if (ok) showCopied(source);
+    };
+
+    if (btn) btn.addEventListener("click", () => copy("button"));
+
+    document.querySelectorAll("[data-copy-email]").forEach((el) =>
+      el.addEventListener("click", () => copy("pill"))
+    );
   }
 
-  /* ---------- 页脚年份与顶栏时钟 ---------- */
+  /* ---------- 首屏提示语（触屏设备换文案） ---------- */
+  function setupHeroHint() {
+    const hint = byId("hero-hint");
+    if (!hint) return;
+    const label = hint.querySelector(".hero-hint-text");
+    if (!label) return;
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      label.textContent = "按住拖动，让他转头看向你";
+    }
+  }
+
+  /* ---------- 页脚年份 ---------- */
   function setFooterYear() {
     const yearEl = byId("current-year");
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   }
 
-  function setupClock() {
-    const clock = byId("clock");
-    if (!clock) return;
-    const tick = () => {
-      clock.textContent = new Date().toTimeString().slice(0, 8);
-    };
-    tick();
-    window.setInterval(tick, 1000);
-  }
+  document.documentElement.classList.add("js-ready");
 
   renderHero();
+  renderTypewriter();
+  renderHeroPills();
   renderProfile();
   renderFocusAreas();
   renderStats();
   renderProjects();
   renderLabWorks();
   setupNavigation();
+  setupHeaderScroll();
   setupCopyEmail();
+  setupHeroHint();
   setFooterYear();
-  setupClock();
 })();

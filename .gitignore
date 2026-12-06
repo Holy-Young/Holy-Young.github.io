@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Local tooling runtime files
+.mavis/
+
+# Local reference projects (not part of the published site)
+design-reference/
+design-demos/

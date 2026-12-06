@@ -28,6 +28,28 @@ window.SITE_CONFIG = {
     ]
   },
 
+  // 首屏：跟随鼠标移动的人
+  // ------------------------------------------------------------
+  // video 里的路径可直接换成你自己的视频（建议 mp4 + webm 两份）。
+  // sensitivity：横向移动一整个屏幕宽度，视频会被擦除的比例（0~1）。
+  hero: {
+    ghost: "你好，我是 Holy Young —— 初中信息科技教师",
+    typewriter: "把 AI 通识、图形化编程与 Python，变成学生能直接上手的课堂实验。",
+    typewriterSpeed: 38,
+    pills: [
+      { label: "浏览教学作品", href: "#projects" },
+      { label: "进入微工具墙", href: "#lab" },
+      { label: "试试历史互动课", href: "works/ask-the-era/index.html", external: true },
+      { label: "复制邮箱", action: "copy", variant: "solid" }
+    ],
+    video: {
+      mp4: "assets/video/hero-scrub.mp4",
+      webm: "assets/video/hero-scrub.webm",
+      poster: "assets/video/hero-poster.jpg",
+      sensitivity: 0.9
+    }
+  },
+
   // 核心教学与课程作品（在线项目）
   featuredProjects: [
     {
@@ -37,9 +59,10 @@ window.SITE_CONFIG = {
       category: "课堂管理 · 过程性评价",
       description: "服务于信息科技机房日常教学的积分与表现记录系统，支持课堂任务激励与班级学情跟进，让课堂评价更直观高效。",
       tags: ["机房管理", "教学评价", "Web 应用"],
-      url: "https://dvms-score.app.workbuddy.host/",
-      coverType: "score"
-      // 线上分享链接当前返回 403，界面截图待补：补上 cover 即可自动显示
+      url: "https://dvms-score.app.workbuddy.host/?sharecode=6RJAJUSUWR",
+      coverType: "score",
+      cover: "assets/screens/dvms-score.png",
+      // 分享链接必须带 ?sharecode=... ，否则访客会看到「链接不完整」
     },
     {
       id: "mblock-exhibition",
